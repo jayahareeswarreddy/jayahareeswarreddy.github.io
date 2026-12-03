@@ -4,7 +4,7 @@ import { PROFILE } from './profile.js';
 
 const ALLOWED_ORIGINS = ['https://jayahareeswarreddy.github.io', 'http://localhost:8000', 'http://127.0.0.1:8000'];
 const MODEL = 'openai/gpt-oss-120b';
-const MAX_MESSAGES = 12, MAX_CHARS = 500, MAX_REPLY_TOKENS = 300;
+const MAX_MESSAGES = 12, MAX_CHARS = 500, MAX_REPLY_TOKENS = 1000;
 const PER_MINUTE = 8; // per IP, best effort: the counter lives in one isolate's memory. Groq's own quota is the hard cap.
 
 const SYSTEM = `You are the AI sidekick on Jaya Hareeswar Reddy Gudisa's portfolio website. Visitors are mostly recruiters and engineers.
