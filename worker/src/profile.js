@@ -2,7 +2,7 @@
 // so anything missing here gets "I don't know, email Jaya". Edit freely and redeploy.
 export const PROFILE = `
 NAME: Jaya Hareeswar Reddy Gudisa
-HEADLINE: Software Engineering | Infrastructure | LLM Applications
+HEADLINE: AI Engineering | Backend Development | LLM Applications
 CURRENT ROLE: Junior Software Developer, TaskWin India Private Limited
 LOCATION: Guntur, India
 EMAIL: jayahareeswar2004@gmail.com
