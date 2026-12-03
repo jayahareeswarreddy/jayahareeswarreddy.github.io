@@ -561,7 +561,7 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
     <div class="sec-head">
   <p class="eyebrow">World 1-6 &middot; Game library</p>
       <h2>PROJECTS</h2>
-      <p>Six cartridges. Open any one for the build notes.</p>
+      <p>Nine cartridges. Open any one for the build notes.</p>
     </div>
     <div class="carts">
       <article class="cart box" style="--band:var(--band-6)">
@@ -574,12 +574,13 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <details><summary>Open case study</summary><div class="case-study">
             <section><h4>Problem</h4><p>Small general-purpose LLMs produce unreliable SQL from natural-language questions without task-specific adaptation.</p></section>
             <section><h4>Approach</h4><ul>
-              <li><strong>Fine-tune:</strong> 4-bit QLoRA on the GretelAI synthetic Text-to-SQL dataset, trained on a single free T4 GPU.</li>
-              <li><strong>Evaluate:</strong> a harness compares the fine-tuned model against the base model with exact-match and SQLite execution accuracy.</li>
-              <li><strong>Ship:</strong> the LoRA adapter is published to the Hugging Face Hub with a live Gradio demo.</li>
+              <li><strong>Data:</strong> GretelAI synthetic Text-to-SQL; each prompt is a system instruction, the table schema and the question, with the gold SQL as the completion.</li>
+              <li><strong>Fine-tune:</strong> 4-bit QLoRA (frozen 4-bit base weights, trainable LoRA adapters) with Unsloth and TRL's SFTTrainer, on a single free T4 GPU.</li>
+              <li><strong>Evaluate:</strong> a harness scores base and fine-tuned models on the same held-out examples: exact-match on normalized SQL, and execution-match, which runs both queries against an in-memory SQLite database and compares the result sets.</li>
+              <li><strong>Ship:</strong> the LoRA adapter is published to the Hugging Face Hub with a model card, plus a live Gradio demo on Hugging Face Spaces.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>Schema + question</li><li>Qwen2.5-Coder-1.5B + LoRA</li><li>Generated SQL</li><li>SQLite execution check</li></ul><p class="case-caption">Trained with PEFT/QLoRA; evaluated on a held-out test split with both exact-match and execution metrics.</p></section>
-            <section><h4>Outcome</h4><p>Execution accuracy improved from <strong>66.7% to 71.5%</strong> and exact-match from <strong>23.5% to 31.0%</strong> on a held-out test set, from a single ~30-minute training run.</p></section>
+            <section><h4>Outcome</h4><p>On 200 held-out examples (165 executable), execution accuracy improved from <strong>66.7% to 71.5%</strong> and exact-match from <strong>23.5% to 31.0%</strong> (+7.5 points, about 32% relative), from a single ~30-minute training run. Execution-match is the more meaningful number: two differently written queries can return the same correct result.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://huggingface.co/spaces/JayaHareeswarReddy/nl2sql" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/nl2sql" target="_blank" rel="noopener">Code on GitHub &#8599;</a><a class="btn" href="https://huggingface.co/JayaHareeswarReddy/nl2sql-qlora" target="_blank" rel="noopener">Model &#8599;</a></p>
         </div>
@@ -595,12 +596,13 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <details><summary>Open case study</summary><div class="case-study">
             <section><h4>Problem</h4><p>Understanding an unfamiliar codebase is slow, and you want answers grounded in the actual code rather than a model's guesses.</p></section>
             <section><h4>Approach</h4><ul>
-              <li><strong>Index:</strong> fetch the repo, chunk it by line windows, and embed the chunks for semantic search.</li>
-              <li><strong>Agent:</strong> a Groq LLM retrieves the most relevant code and can call tools (search, read file, list files) to gather more context before answering.</li>
-              <li><strong>Ground:</strong> every answer cites file:line ranges that link straight to GitHub, and the model says "not found" instead of guessing.</li>
+              <li><strong>Index:</strong> fetch the repo as a zip through the GitHub API, keep code and text files, chunk them into 60-line windows with 10 lines of overlap, and embed the chunks with Jina embeddings.</li>
+              <li><strong>Agent loop:</strong> a Groq LLM runs plan, act, observe. It chooses between three tools (<code>search_code</code>, <code>read_file</code>, <code>list_files</code>) and keeps gathering context until it can answer, unlike single-step RAG.</li>
+              <li><strong>Ground:</strong> every answer cites file:line ranges that link straight to GitHub, and the system prompt makes the model say "not found" instead of guessing.</li>
+              <li><strong>Stay up:</strong> Groq rate limits (HTTP 429) trigger back-off with smaller requests; the file tree is fed into the overview and diagram prompts so the generated architecture matches the real layout.</li>
             </ul></section>
-            <section><h4>Architecture</h4><ul class="case-architecture"><li>Repo zip</li><li>Chunk + embed</li><li>Retrieve top code</li><li>LLM answer + citations</li></ul><p class="case-caption">Lightweight (API embeddings, in-memory cosine search) so it runs on a free instance; deployed on Render.</p></section>
-            <section><h4>Outcome</h4><p>A web app that explains repositories with verifiable citations, plus architecture-overview and Mermaid-diagram generation.</p></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Repo zip</li><li>Chunk + embed</li><li>Agent loop: search / read / list</li><li>Answer + file:line citations</li></ul><p class="case-caption">Lightweight on purpose: API embeddings and in-memory NumPy cosine search, no PyTorch, so it fits a free Render instance.</p></section>
+            <section><h4>Outcome</h4><p>A live web app that explains any public repository with verifiable citations, plus architecture overviews and Mermaid diagrams that can be viewed full screen or downloaded. To stay within free-tier memory it indexes one repo at a time and caps large repos at 400 files and 1,500 chunks.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://repo-explainer-agent.onrender.com/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/repo-explainer-agent" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -616,14 +618,80 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <details><summary>Open case study</summary><div class="case-study">
             <section><h4>Problem</h4><p>Downstream systems need committed database changes in near real time. Polling the source is slow and lossy, and a naive consumer can drop or double-apply events when it restarts.</p></section>
             <section><h4>Approach</h4><ul>
-              <li><strong>Capture:</strong> Debezium reads committed changes from PostgreSQL's write-ahead log and publishes create, update, and delete events to Kafka.</li>
+              <li><strong>Capture:</strong> Debezium reads committed changes from PostgreSQL's write-ahead log through the built-in <code>pgoutput</code> logical decoding plugin and publishes create, update, and delete events to Kafka.</li>
               <li><strong>Project:</strong> a Python consumer applies each event to a separate read model and commits the Kafka offset only after the database transaction succeeds.</li>
-              <li><strong>Protect:</strong> malformed or unsupported messages go to a dead-letter queue instead of blocking the partition.</li>
+              <li><strong>Protect:</strong> malformed or unsupported messages go to a dead-letter queue instead of blocking the partition. Their offsets are committed but never applied, so the gaps in the event log show the dead-letter handling working.</li>
+              <li><strong>Verify:</strong> a pytest suite runs in GitHub Actions CI, and a browser control panel drives inserts, updates, deletes and a deliberately malformed event without a terminal.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>PostgreSQL WAL</li><li>Debezium</li><li>Kafka</li><li>Python consumer</li><li>Read model</li></ul><p class="case-caption">Offsets are committed after the read-model write, and projections are idempotent on topic/partition/offset, so replays are safe.</p></section>
             <section><h4>Outcome &amp; trade-off</h4><p>Delivers at-least-once, replay-safe CDC with a browser dashboard for consumer lag, component health, event history, and quarantined records, plus a control panel that drives the pipeline without a terminal. As a single-node local demo it runs one broker and one partition, not a production high-availability setup.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/ChangeStream" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-4)">
+        <div class="cart-top"><span>AGENT SKILL &middot; GUARDRAIL</span></div>
+        <div class="cart-body">
+          <h3>only-what-i-asked</h3>
+          <p>An agent skill plus a zero-dependency diff checker that stops Claude Code, Codex, Cursor and OpenClaw from changing what you didn't ask for.</p>
+          <ul class="loot"><li><b>8</b><span>drift patterns checked</span></li><li><b>0</b><span>dependencies</span></li><li><b>3 OS</b><span>CI matrix</span></li></ul>
+          <ul class="chips"><li>Python</li><li>Git internals</li><li>Agent skills</li><li>Claude Code hooks</li><li>GitHub Actions</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>Problem</h4><p>Ask a coding agent to fix one bug and it often refactors files nobody mentioned, deletes explanatory comments, skips the failing test, or leaves old code behind a legacy flag. Prompt rules alone don't stop it, because the agent grades its own work.</p></section>
+            <section><h4>Approach</h4><ul>
+              <li><strong>Declare:</strong> before editing, the agent states the task and the files it needs; <code>owia.py start</code> snapshots the whole working tree as a git tree object without touching the index, stash or branches.</li>
+              <li><strong>Check the real diff:</strong> <code>owia.py check</code> diffs the two snapshots, so the user's own uncommitted work is never blamed on the agent, and flags 8 patterns: out-of-scope files, scattered or formatting-only edits, newly failing tests, removed comments, removed definitions, weakened or skipped tests, unrequested new files, and dead-code guards.</li>
+              <li><strong>Resolve:</strong> errors are reverted (a safe <code>revert</code> restores a file to its state at start), warnings are reverted or justified, and ideas go into a "suggested follow-ups" list instead of the code.</li>
+              <li><strong>Enforce:</strong> the Claude Code plugin adds a session-start reminder and a stop hook that keeps the agent working while the check reports errors.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Declared scope</li><li>Tree snapshot</li><li>Agent edits</li><li>Snapshot diff</li><li>8 pattern checks</li><li>Revert or justify</li></ul><p class="case-caption">Pure standard-library Python 3.8+ and git. Installs via npx skills add, a Claude Code plugin, or install scripts.</p></section>
+            <section><h4>Outcome</h4><p>CI is green on Linux, macOS and Windows for Python 3.8 and 3.12. Real Claude Code runs showed agents skip skills on "obvious" fixes: with the skill alone it was used in <strong>1 of 3 runs</strong>; with a one-line rule in CLAUDE.md, <strong>3 of 3</strong>. The README now ships that rule.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/only-what-i-asked" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-3)">
+        <div class="cart-top"><span>AGENT SKILL &middot; DEBUGGING</span></div>
+        <div class="cart-body">
+          <h3>break-the-loop</h3>
+          <p>Stops coding agents from retrying the same failing fix: logs each attempt by error signature, warns on the second try, and forces root-cause debugging after two misses.</p>
+          <ul class="loot"><li><b>3rd try</b><span>forced STOP</span></li><li><b>0</b><span>dependencies</span></li></ul>
+          <ul class="chips"><li>Python</li><li>Agent skills</li><li>Claude Code hooks</li><li>CLI design</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>Problem</h4><p>When a test fails, agents often try small variations of the same fix over and over. Each retry looks like a new idea from the inside, so the loop burns time and tokens, and can end with the agent "fixing" it by weakening the test.</p></section>
+            <section><h4>Approach</h4><ul>
+              <li><strong>Signature errors:</strong> the script picks the real error line, not the traceback frames, and normalizes away numbers, file:line locations, paths, hex addresses and timestamps, so <code>assert 19.5 == 10</code> and <code>assert 19.0 == 10</code> count as the same failure.</li>
+              <li><strong>Escalate by exit code:</strong> 0 on the first attempt, 1 on the second (the next fix must be a different kind, based on evidence), 2 on the third, or after six attempts in a row without solving: STOP and switch to root-cause mode or ask the user.</li>
+              <li><strong>Count automatically:</strong> a Claude Code hook watches failed test and build commands, so loops are caught even when the agent never logs an attempt.</li>
+              <li><strong>No cheating:</strong> the skill forbids escaping a loop by skipping tests, loosening assertions, swallowing exceptions or hardcoding expected values.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Failing output</li><li>Error signature</li><li>Attempt log</li><li>Go / warn / STOP</li></ul><p class="case-caption">The log lives in .attempts/log.json at the repo root and is kept out of git automatically.</p></section>
+            <section><h4>Outcome</h4><p>Unit and CLI tests run on Linux, macOS and Windows, and a reproducible demo shows attempt 1, WARNING, then STOP. In a real Claude Code run on a test broken by an invisible non-breaking space, the agent logged its attempt first and fixed the root cause on the first try. That run never reached the WARNING or STOP stages; the tests and demo cover those.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/break-the-loop" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-2)">
+        <div class="cart-top"><span>AGENT SKILL &middot; CONTEXT</span></div>
+        <div class="cart-body">
+          <h3>where-we-left-off</h3>
+          <p>Makes coding agents remember where you left off: a short, verified HANDOFF.md that the next session, or a different agent, reads and continues from.</p>
+          <ul class="loot"><li><b>&lt;80</b><span>lines per handoff</span></li><li><b>Any</b><span>agent can resume</span></li></ul>
+          <ul class="chips"><li>Agent skills</li><li>Claude Code hooks</li><li>Python</li><li>Markdown</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>Problem</h4><p>Every new agent session starts from zero. You re-explain the project, the agent reopens decisions you already made and retries the fix that failed yesterday, and long sessions lose details when they are compacted.</p></section>
+            <section><h4>Approach</h4><ul>
+              <li><strong>Write from facts:</strong> at the end of a session the agent gathers git state and runs the tests, then writes the goal, state, decisions with reasons, approaches tried and rejected, gotchas, and the exact next step.</li>
+              <li><strong>Resume with a check:</strong> the next session compares the recorded branch, commit and changes with the repo, warns when the note may be stale, summarizes in three lines, and never retries anything under "Tried and rejected".</li>
+              <li><strong>Load automatically:</strong> a Claude Code session-start hook injects HANDOFF.md into context, and the file is kept out of commits through <code>.git/info/exclude</code>.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Session 1 ends</li><li>Verified HANDOFF.md</li><li>Start hook</li><li>State check</li><li>Next step</li></ul><p class="case-caption">Plain Markdown, so a handoff from Claude Code can be picked up by Codex, Cursor or a teammate.</p></section>
+            <section><h4>Outcome</h4><p>In a real two-session Claude Code test, session 2 checked the repo against the handoff, added exactly the recorded next test, and did not reopen the recorded decision or retry the rejected approach. With the skill alone, session 1 skipped it, so the README ships a one-line CLAUDE.md rule that makes it reliable.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/where-we-left-off" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
         <div class="ridges"></div>
       </article>
@@ -642,8 +710,12 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
               <li>Measured Recall@k, MRR, nDCG, and latency percentiles. Each generated sentence carries a citation checked against its source passage; without an LLM key, answers are extractive.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>Documents</li><li>Chunk strategies</li><li>BM25 / dense / hybrid</li><li>Ranked passages</li><li>Cited answer + metrics</li></ul><p class="case-caption">FastAPI serves search, upload, grounded Q&amp;A, and evaluation. Uploaded text is memory-resident, size-limited, and expires.</p></section>
-            <section><h4>Findings</h4><p>On this corpus, AST chunks with BM25 reached <strong>0.960 top-1</strong>; hybrid retrieval did not improve that result. The benchmark questions come from docstrings and share vocabulary with the source, so this describes this dataset—not every user's documents. Larger chunks also reduced dense retrieval quality.</p></section>
-            <section><h4>Engineering lesson</h4><p>An overnight-suspension outlier distorted an early latency mean. The harness now reports p50, p95, and maximum latency instead, making the measurement limit visible rather than hiding it in an average.</p></section>
+            <section><h4>Findings</h4><ul>
+              <li><strong>Structure-aware chunking won, once the corpus was realistic.</strong> AST chunks with BM25 reached <strong>0.960 top-1</strong>, against 0.860 for fixed windows of the same size. On an earlier 93-document corpus AST chunking lost; the result reversed at 875 documents. A benchmark too small to discriminate produces confident wrong conclusions.</li>
+              <li><strong>Hybrid retrieval added nothing here.</strong> It cost 0.013 top-1 and roughly four times the latency, because the docstring-derived questions share vocabulary with the source. This describes this dataset, not every user's documents.</li>
+              <li><strong>Larger chunks hurt dense retrieval badly:</strong> top-1 fell from 0.913 to 0.587 as chunks grew from 512 to 2,000 characters.</li>
+            </ul></section>
+            <section><h4>Engineering lesson</h4><p>An overnight-suspension outlier distorted an early latency mean. The harness now reports p50, p95, and maximum latency instead, making the measurement limit visible rather than hiding it in an average. The TF-IDF index is stored sparsely so the full corpus fits in a small deployed container, and CI runs on every push.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://rag-eval-7psf.onrender.com" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/rag-eval" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -660,11 +732,11 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
             <section><h4>Problem</h4><p>Career suggestions are more useful when people can see how their current skills fit a role and what they could learn next. Model-only recommendations can be inconsistent, difficult to validate, or unavailable when a provider key is missing.</p></section>
             <section><h4>Approach</h4><ul>
               <li>Rank skills against a curated catalogue of <strong>24 career paths</strong> with deterministic weighted matching; keep role scores and skill-gap arithmetic outside the model.</li>
-              <li>Use Groq by default or configure OpenAI for explanations and roadmap detail. Validate generated JSON against schemas, retry with validation feedback, then fall back to rule-based responses.</li>
+              <li>Use Groq (Llama 3.3 70B) by default or switch to OpenAI by configuration, for explanations and roadmap detail only. Request JSON, validate it against JSON Schemas, and on failure retry with the validation error fed back to the model (exponential backoff with jitter), then fall back to rule-based responses.</li>
               <li>Keep MongoDB optional: saved profiles persist when it is available, while the service remains usable with an in-memory store without it.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>React skills form</li><li>FastAPI</li><li>Deterministic role scoring</li><li>Optional LLM enrichment</li><li>Validated results</li></ul><p class="case-caption">Provider calls run off the async event loop; health reporting exposes retries, schema rejections, and fallback counts.</p></section>
-            <section><h4>Outcome</h4><p>The service returns structured role matches, skill gaps, and learning roadmaps through 14 endpoints. <strong>43 API tests</strong> run without MongoDB or an API key, exercising the fallback path as a supported configuration.</p></section>
+            <section><h4>Outcome</h4><p>The service returns structured role matches, skill gaps, and learning roadmaps through 14 endpoints, and stays fully functional with no API key: <code>GET /health</code> reports which path is live. <strong>43 API tests</strong> run in CI without MongoDB or an API key, exercising the fallback path as a supported configuration, and the frontend deploys to GitHub Pages.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://jayahareeswarreddy.github.io/FutureTrack-AI/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/FutureTrack-AI" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -702,6 +774,8 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
     </div>
     <div class="achs">
       <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Certification</span><h3>Claude Code in Action</h3><p>Anthropic</p></div></article>
+      <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Certification</span><h3>Build Autonomous AI Agents From Scratch With Python</h3><p>Udemy</p></div></article>
+      <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Certification</span><h3>Master RAG: Ultimate Retrieval-Augmented Generation Course</h3><p>Udemy</p></div></article>
       <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Certification</span><h3>MongoDB Associate Developer</h3><p>MongoDB</p></div></article>
       <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Certification</span><h3>Machine Learning with Python</h3><p>freeCodeCamp</p></div></article>
       <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Research</span><h3>Critical Hit</h3><p>99% accuracy across 8 MRI classes.</p></div></article>
@@ -818,7 +892,7 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
     <div><dt>Core stack</dt><dd>Python, FastAPI, LLM applications, RAG, embeddings, vector databases, React, TensorFlow, Kafka, CDC, Airflow DAGs, Docker and Kubernetes</dd></div>
     <div><dt>Highlights</dt><dd>99% accuracy on 8-class MRI classification &middot; 27 RAG configurations benchmarked &middot; 14-endpoint LLM career recommender</dd></div>
     <div><dt>Education</dt><dd>B.Tech CSE, SRM University&ndash;AP, 2022&ndash;2026, CGPA 8.1/10</dd></div>
-    <div><dt>Credentials</dt><dd>Claude Code in Action (Anthropic) &middot; MongoDB Associate Developer &middot; Machine Learning with Python course (freeCodeCamp)</dd></div>
+    <div><dt>Credentials</dt><dd>Claude Code in Action (Anthropic) &middot; Build Autonomous AI Agents From Scratch With Python (Udemy) &middot; Master RAG: Ultimate Retrieval-Augmented Generation Course (Udemy) &middot; MongoDB Associate Developer &middot; Machine Learning with Python course (freeCodeCamp)</dd></div>
     <div><dt>Email</dt><dd>jayahareeswar2004@gmail.com</dd></div>
     <div><dt>Phone</dt><dd>+91 6303673727</dd></div>
   </dl>

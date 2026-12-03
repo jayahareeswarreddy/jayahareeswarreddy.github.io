@@ -34,6 +34,26 @@ Pandas, trained in TensorFlow, evaluated with accuracy, precision, recall, F1-sc
 per-class confusion matrix. Stack: Python, TensorFlow, Pandas, Scikit-learn.
 
 PROJECTS
+- NL2SQL (fine-tuned text-to-SQL model): fine-tuned Qwen2.5-Coder-1.5B with 4-bit QLoRA (Unsloth +
+  TRL SFTTrainer) on the GretelAI synthetic Text-to-SQL dataset, on a single free T4 GPU in about
+  30 minutes. An evaluation harness compares base and fine-tuned models on 200 held-out examples
+  (165 executable) with exact-match and SQLite execution-match. Execution accuracy improved from
+  66.7% to 71.5% and exact-match from 23.5% to 31.0% (+7.5 points, about 32% relative). The LoRA
+  adapter is on the Hugging Face Hub with a Gradio demo on Hugging Face Spaces.
+  Stack: Python, PyTorch, QLoRA, PEFT, Hugging Face Transformers.
+  Live: https://huggingface.co/spaces/JayaHareeswarReddy/nl2sql
+  Model: https://huggingface.co/JayaHareeswarReddy/nl2sql-qlora
+  Code: https://github.com/jayahareeswarreddy/nl2sql
+- Repo Explainer Agent: ask questions about any public GitHub repository and get answers grounded
+  in the code with file:line citations. A Groq LLM runs a plan-act-observe agent loop over three
+  tools (search_code, read_file, list_files). Repos are fetched as a zip via the GitHub API, chunked
+  into 60-line windows with 10-line overlap, embedded with Jina embeddings and searched with
+  in-memory NumPy cosine similarity, so it fits a free Render instance. It also generates
+  architecture overviews and Mermaid diagrams, says "not found" instead of guessing, and backs off
+  on Groq rate limits. Limits: one repo at a time, capped at 400 files and 1,500 chunks.
+  Stack: Python, FastAPI, Groq, Jina embeddings, GitHub API. Deployed on Render.
+  Live: https://repo-explainer-agent.onrender.com/
+  Code: https://github.com/jayahareeswarreddy/repo-explainer-agent
 - RAG Eval: an evaluation-first retrieval system that measures whether search found the right
   evidence before judging the generated answer. The benchmark covers 875 Python standard-library
   modules and 930 docstring-derived questions; 27 configurations are scored on a 150-question
@@ -69,6 +89,23 @@ PROJECTS
   A browser control panel drives the pipeline (insert, update, delete, and a malformed event)
   without a terminal. Stack: PostgreSQL, Debezium, Kafka, Python, FastAPI, Docker Compose.
   Code: https://github.com/jayahareeswarreddy/ChangeStream
+- only-what-i-asked: an agent skill plus a zero-dependency Python diff checker that stops coding
+  agents (Claude Code, Codex, Cursor, OpenClaw) from changing what the user didn't ask for. The agent
+  declares its scope before editing; the checker snapshots the working tree as a git tree object,
+  diffs the real changes afterwards and flags 8 patterns: out-of-scope files, scattered or
+  formatting-only edits, newly failing tests, removed comments, removed definitions, weakened or
+  skipped tests, unrequested new files and dead-code guards. Ships Claude Code hooks; CI on Linux,
+  macOS and Windows. In real Claude Code runs the skill alone was used 1 of 3 times, and 3 of 3 with
+  a one-line CLAUDE.md rule. Stack: Python, git, Claude Code hooks.
+  Code: https://github.com/jayahareeswarreddy/only-what-i-asked
+- break-the-loop: an agent skill that stops coding agents retrying the same failing fix. It logs each
+  attempt by a normalized error signature, warns on the second try and forces a STOP and root-cause
+  debugging on the third (or after six attempts without solving). A Claude Code hook counts repeated
+  failures automatically. Zero dependencies. Code: https://github.com/jayahareeswarreddy/break-the-loop
+- where-we-left-off: an agent skill that writes and reads a short, verified HANDOFF.md between
+  sessions (goal, state, decisions, approaches tried and rejected, exact next step), so the next
+  session or a different agent continues instead of starting over. A session-start hook loads it
+  automatically. Code: https://github.com/jayahareeswarreddy/where-we-left-off
 
 SKILLS
 - Programming: Python, SQL, JavaScript, Java, C++
@@ -88,6 +125,8 @@ EDUCATION
 
 CERTIFICATIONS
 - Claude Code in Action (Anthropic)
+- Build Autonomous AI Agents From Scratch With Python (Udemy)
+- Master RAG: Ultimate Retrieval-Augmented Generation Course (Udemy)
 - MongoDB Associate Developer (MongoDB)
 - Machine Learning with Python (freeCodeCamp)
 
