@@ -34,6 +34,21 @@ Pandas, trained in TensorFlow, evaluated with accuracy, precision, recall, F1-sc
 per-class confusion matrix. Stack: Python, TensorFlow, Pandas, Scikit-learn.
 
 PROJECTS
+- tokenguard (LLM cost, token and loop guardrail gateway; listed first in the portfolio): an
+  OpenAI-compatible FastAPI proxy that sits between AI agents and the LLM provider. Each agent task
+  gets a run_id. Before every call it enforces per-run step, token and USD budgets (structured error
+  naming the limit), switches to a cheaper model after 75% of the budget, detects loops by hashing
+  tool calls (name + canonical JSON arguments) and masked error signatures (repeated calls, A/B
+  oscillation, the same error again), trims huge logs and JSON tool outputs while keeping error
+  lines, and records every step (tokens, cost, latency, guardrail actions) in SQLite or PostgreSQL
+  with a replay CLI. Per-run locking (SQLite write lock, PostgreSQL row lock) keeps limits exact
+  across concurrent workers: a 4-worker race test lets exactly 20 of 48 requests through a 20-step
+  limit, against 33-44 without locking. In a 7-scenario simulated agent benchmark (scripted model),
+  guardrails cut tokens by 84% and cost per task from $0.44 to $0.02, stopped 3 of 3 loop scenarios
+  and left the normal task unchanged; gateway overhead is about 1 ms per call at the median. Not yet
+  measured against a real model. Supports streaming; 57 tests; CI on GitHub Actions; Docker Compose.
+  Stack: Python, FastAPI, Pydantic, PostgreSQL, SQLite, Docker, OpenAI-compatible APIs.
+  Code: https://github.com/jayahareeswarreddy/tokenguard
 - NL2SQL (fine-tuned text-to-SQL model): fine-tuned Qwen2.5-Coder-1.5B with 4-bit QLoRA (Unsloth +
   TRL SFTTrainer) on the GretelAI synthetic Text-to-SQL dataset, on a single free T4 GPU in about
   30 minutes. An evaluation harness compares base and fine-tuned models on 200 held-out examples

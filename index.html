@@ -561,9 +561,32 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
     <div class="sec-head">
   <p class="eyebrow">World 1-6 &middot; Game library</p>
       <h2>PROJECTS</h2>
-      <p>Nine cartridges. Open any one for the build notes.</p>
+      <p>Ten cartridges. Open any one for the build notes.</p>
     </div>
     <div class="carts">
+      <article class="cart box" style="--band:var(--band-1)">
+        <div class="cart-top"><span>LLMOPS &middot; AI AGENTS</span></div>
+        <div class="cart-body">
+          <h3>tokenguard</h3>
+          <p>An OpenAI-compatible gateway that caps what an AI agent can spend, stops it when it loops, and trims bloated context before every call.</p>
+          <ul class="loot"><li><b>84%</b><span>fewer tokens*</span></li><li><b>3/3</b><span>loops stopped</span></li></ul>
+          <ul class="chips"><li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>Docker</li><li>OpenAI API</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>Problem</h4><p>Agents call the model in a loop with no per-task ceiling. A stuck agent repeats the same tool call, flips between two actions or retries into the same error, and a single 100&nbsp;KB tool output gets resent on every later step. The cost shows up on the invoice.</p></section>
+            <section><h4>Approach</h4><ul>
+              <li><strong>Drop-in proxy:</strong> agents only change their <code>base_url</code>. Each task gets a <code>run_id</code>; streaming and non-streaming calls are forwarded, with token usage taken from the provider.</li>
+              <li><strong>Hard budgets:</strong> per-run step, token and USD limits are checked before each call and return a structured error naming the limit. Past 75% of the budget the run switches to a cheaper model.</li>
+              <li><strong>Loop detection:</strong> tool calls are hashed as name + canonical JSON arguments, and tool errors are hashed with numbers, ids and paths masked. Repeats, A/B oscillation or the same error trip a circuit breaker.</li>
+              <li><strong>Trimming:</strong> huge logs keep their first and last lines plus every error line; JSON is compacted while staying valid; old history is dropped without splitting tool calls from their results.</li>
+              <li><strong>Many workers:</strong> run state is locked per run (SQLite write lock, PostgreSQL row lock), so concurrent workers never exceed a limit.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Agent / OpenAI SDK</li><li>Budget + loop + trim guardrails</li><li>Model router</li><li>Upstream LLM</li><li>Trace store + replay CLI</li></ul><p class="case-caption">FastAPI and Pydantic v2; traces in SQLite or PostgreSQL; offline mock provider, so the tests and benchmark run without an API key.</p></section>
+            <section><h4>Outcome</h4><p>*In a 7-scenario simulated agent benchmark (scripted model, same behaviour with guardrails off and on), tokens fell by <strong>84%</strong> and cost per task from <strong>$0.44 to $0.02</strong>. All 3 loop scenarios were stopped within 3&ndash;6 steps, and the normal task was unaffected. A 4-worker race test lets exactly 20 of 48 requests through a 20-step limit; without the locking, 33&ndash;44 got through. Gateway overhead is about 1&nbsp;ms per call at the median.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/tokenguard" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
       <article class="cart box" style="--band:var(--band-6)">
         <div class="cart-top"><span>LLM &middot; FINE-TUNING</span></div>
         <div class="cart-body">
