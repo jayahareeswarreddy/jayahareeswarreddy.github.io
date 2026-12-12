@@ -2,9 +2,9 @@
 // so anything missing here gets "I don't know, email Jaya". Edit freely and redeploy.
 export const PROFILE = `
 NAME: Jaya Hareeswar Reddy Gudisa
-HEADLINE: AI Engineering | Backend Development | LLM Applications
+HEADLINE: Software Engineer | Applied AI & Machine Learning | Python Backend
 CURRENT ROLE: Junior Software Developer, TaskWin India Private Limited
-LOCATION: Guntur, India
+LOCATION: Guntur, India (open to relocation)
 EMAIL: jayahareeswar2004@gmail.com
 PHONE: +91 6303673727
 LINKEDIN: https://www.linkedin.com/in/jayahareeswarreddy
@@ -13,19 +13,25 @@ PORTFOLIO: https://jayahareeswarreddy.github.io/
 STATUS: Open to new opportunities, especially LLM, RAG and agent work.
 
 SUMMARY
-Computer Science graduate and AI engineer with experience in backend development, application
-integration and workflow automation. Works mainly in Python and FastAPI, building LLM apps,
-RAG pipelines and tool-calling agents.
+Software Engineer with professional experience in Python backend development, Generative AI and
+LLM-powered applications. Skilled in building REST APIs, Retrieval-Augmented Generation (RAG)
+pipelines and AI agent workflows. Strong foundation in machine learning, deep learning, natural
+language processing and database systems. Experienced in integrating external services, debugging
+applications and monitoring AI system performance.
 
 EXPERIENCE
 1. Junior Software Developer, TaskWin India Private Limited (full-time), Oct 2026 to present.
-2. Freelance AI Engineer, Taskwin GmbH, Apr 2026 to Oct 2026.
+2. AI Engineer, TaskWin GmbH, Germany, Apr 2026 to Oct 2026. Then transitioned to TaskWin's newly
+   established Indian entity with continued engineering responsibilities.
 Work across both roles:
-- Develops backend services in Python and FastAPI with API validation, retries and exception handling.
-- Builds RAG pipelines using document chunking, embeddings and vector search for internal document retrieval.
-- Implements tool-calling workflows and integrates REST APIs with backend services.
-- Debugs application failures and monitors latency, token usage and workflow execution.
-- Coordinates frontend and backend development and troubleshoots integration issues.
+- Develops Python and FastAPI backend services with request validation, exception handling, retry
+  mechanisms and external REST API integrations.
+- Built RAG pipelines using document chunking, embeddings and vector search for contextual retrieval
+  of internal documents.
+- Implemented LLM tool-calling workflows enabling AI applications to interact with external APIs and
+  services.
+- Monitors LLM latency and token consumption, investigates application failures and resolves
+  frontend-backend integration issues.
 
 RESEARCH
 Brain Tumor Detection, Jan to May 2025. Built a hybrid CNN-VGG16 model that classifies brain MRI
@@ -45,7 +51,8 @@ PROJECTS
   across concurrent workers: a 4-worker race test lets exactly 20 of 48 requests through a 20-step
   limit, against 33-44 without locking. In a 7-scenario simulated agent benchmark (scripted model),
   guardrails cut tokens by 84% and cost per task from $0.44 to $0.02, stopped 3 of 3 loop scenarios
-  and left the normal task unchanged; gateway overhead is about 1 ms per call at the median. Not yet
+  and left the normal task unchanged (in the repeated tool-call loop scenario, tokens fell from 12,975
+  to 285); gateway overhead is about 1 ms per call at the median. Not yet
   measured against a real model. Supports streaming; 57 tests; CI on GitHub Actions; Docker Compose.
   Stack: Python, FastAPI, Pydantic, PostgreSQL, SQLite, Docker, OpenAI-compatible APIs.
   Code: https://github.com/jayahareeswarreddy/tokenguard
@@ -149,12 +156,15 @@ PROJECTS
 
 SKILLS
 - Programming: Python, SQL, JavaScript, Java, C++
-- Generative AI: LLMs, prompt engineering, RAG, embeddings, vector search, AI agents, tool calling,
-  structured outputs, LoRA, QLoRA
-- ML/DL: TensorFlow, Keras, Scikit-learn, spaCy, NumPy, Pandas, CNN, VGG16, NLP, named entity recognition
-- Backend and databases: FastAPI, REST APIs, React, MongoDB, MySQL, vector databases
-- Data engineering: Apache Kafka, Change Data Capture (CDC), Apache Airflow DAGs
-- Tools: Docker, Kubernetes, Git, GitHub, Postman, Selenium
+- Machine learning: supervised learning, classification, regression, deep learning, neural networks,
+  NLP, model evaluation
+- ML libraries: PyTorch, TensorFlow, scikit-learn, NumPy, Pandas, Hugging Face Transformers, PEFT
+- Generative AI: LLMs, RAG, AI agents, function calling, structured outputs, fine-tuning, LoRA, QLoRA
+- Information retrieval: embeddings, vector search, BM25, hybrid search, document chunking, MRR, nDCG
+- Backend and databases: FastAPI, REST APIs, PostgreSQL, MySQL, MongoDB, Redis, SQLite
+- Data engineering: Apache Kafka, Debezium, Change Data Capture (CDC), event-driven architecture
+- DevOps and tools: Docker, Docker Compose, Git, GitHub Actions, Postman, Gradio, Hugging Face Spaces,
+  Render
 
 EDUCATION
 - B.Tech, Computer Science and Engineering, SRM University-AP, 2022 to 2026, CGPA 8.1/10.
