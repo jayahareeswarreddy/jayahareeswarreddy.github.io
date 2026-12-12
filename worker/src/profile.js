@@ -155,16 +155,16 @@ PROJECTS
   automatically. Code: https://github.com/jayahareeswarreddy/where-we-left-off
 
 SKILLS
-- Programming: Python, SQL, JavaScript, Java, C++
+- Programming: Python, SQL, JavaScript, TypeScript, Java, C++; frontend: React
 - Machine learning: supervised learning, classification, regression, deep learning, neural networks,
-  NLP, model evaluation
-- ML libraries: PyTorch, TensorFlow, scikit-learn, NumPy, Pandas, Hugging Face Transformers, PEFT
-- Generative AI: LLMs, RAG, AI agents, function calling, structured outputs, fine-tuning, LoRA, QLoRA
+  NLP, named entity recognition, CNNs (VGG16), model evaluation
+- ML libraries: PyTorch, TensorFlow, Keras, scikit-learn, spaCy, NumPy, Pandas, Hugging Face Transformers, PEFT
+- Generative AI: LLMs, OpenAI API, prompt engineering, RAG, AI agents, function calling, structured outputs, fine-tuning, LoRA, QLoRA
 - Information retrieval: embeddings, vector search, BM25, hybrid search, document chunking, MRR, nDCG
 - Backend and databases: FastAPI, REST APIs, PostgreSQL, MySQL, MongoDB, Redis, SQLite
-- Data engineering: Apache Kafka, Debezium, Change Data Capture (CDC), event-driven architecture
-- DevOps and tools: Docker, Docker Compose, Git, GitHub Actions, Postman, Gradio, Hugging Face Spaces,
-  Render
+- Data engineering: Apache Kafka, Debezium, Change Data Capture (CDC), event-driven architecture, Apache Airflow DAGs
+- DevOps and tools: Docker, Docker Compose, Kubernetes, Git, GitHub Actions, Postman, Selenium, Gradio,
+  Hugging Face Spaces, Render, VS Code
 
 EDUCATION
 - B.Tech, Computer Science and Engineering, SRM University-AP, 2022 to 2026, CGPA 8.1/10.
