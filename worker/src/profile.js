@@ -69,6 +69,31 @@ PROJECTS
   Stack: Python, FastAPI, Groq, Jina embeddings, GitHub API. Deployed on Render.
   Live: https://repo-explainer-agent.onrender.com/
   Code: https://github.com/jayahareeswarreddy/repo-explainer-agent
+- Collab Notes: a real-time collaborative notes editor. Share a link and write together with live
+  cursors and presence, follow mode, comment threads on selected text, version history (automatic
+  snapshots every 10 minutes plus named versions, restored as an undoable edit), offline editing
+  that merges on reconnect, Markdown export and edit / view-only / private link sharing. Each note
+  is a Yjs CRDT document (Tiptap/ProseMirror body, Y.Text title, Y.Map of comments), so concurrent
+  edits merge without conflicts. A custom Node.js server serves Next.js over HTTP and Hocuspocus
+  over WebSocket on the same origin, so every sync connection is authorized with the session cookie;
+  view-only users get read-only connections. GitHub OAuth with JWT sessions; SQLite via node:sqlite;
+  one Docker container. Tested with node:test integration tests on real WebSocket clients and
+  Playwright two-browser end-to-end tests. Free Render hosting: first visit may take ~30 s to wake
+  and notes reset on redeploy.
+  Stack: TypeScript, Next.js 16, React 19, Yjs, Hocuspocus, Tiptap, SQLite, Tailwind, Playwright.
+  Live: https://collab-notes-w0qg.onrender.com/
+  Code: https://github.com/jayahareeswarreddy/collab-notes
+- Gradient Isles: a 3D browser game that teaches machine learning through playable levels. Four
+  islands (Basecamp, Data Shore, Regression Valley, Classification Forest) with 12 levels: drag a
+  regression line, step a ball down a 3D loss surface with a chosen learning rate, slide a
+  classification threshold while a confusion matrix updates. All the ML maths (least squares,
+  gradient descent, polynomial fitting, sigmoid, log loss, correlation) is written from scratch,
+  with no ML library. A notebook shows live KaTeX formulas and downloads as a PDF (24 pages, 76 exam
+  and interview questions). Progress is saved in the browser; no login or server. Vitest tests run
+  in GitHub Actions before each deploy to GitHub Pages.
+  Stack: TypeScript, React 19, three.js, React Three Fiber, Zustand, KaTeX, Vite, Vitest.
+  Live: https://jayahareeswarreddy.github.io/gradient-isles/
+  Code: https://github.com/jayahareeswarreddy/gradient-isles
 - RAG Eval: an evaluation-first retrieval system that measures whether search found the right
   evidence before judging the generated answer. The benchmark covers 875 Python standard-library
   modules and 930 docstring-derived questions; 27 configurations are scored on a 150-question

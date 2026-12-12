@@ -234,6 +234,8 @@ details[open] summary::before{transform:rotate(90deg)}
 details ul{margin:6px 0 4px; padding-left:20px; display:grid; gap:8px}
 .case-study{margin:10px 0 18px; padding:clamp(16px,3vw,30px); background:var(--card); border:2px solid var(--line); color:var(--fg); display:grid; gap:24px}
 .case-study section{min-width:0}
+.case-shot{margin:0; border:2px solid var(--line); background:var(--bg)}
+.case-shot img{display:block; width:100%; height:auto; aspect-ratio:8/5}
 .case-study h4{display:flex; align-items:center; gap:12px; margin:0 0 10px; color:var(--primary); font:400 10px/1 var(--f-display); letter-spacing:.12em; text-transform:uppercase}
 .case-study h4::after{content:""; height:1px; flex:1; background:var(--line)}
 .case-study p{max-width:75ch; margin:0; line-height:1.7}
@@ -561,7 +563,7 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
     <div class="sec-head">
   <p class="eyebrow">World 1-6 &middot; Game library</p>
       <h2>PROJECTS</h2>
-      <p>Ten cartridges. Open any one for the build notes.</p>
+      <p>Twelve cartridges. Open any one for the build notes.</p>
     </div>
     <div class="carts">
       <article class="cart box" style="--band:var(--band-1)">
@@ -587,6 +589,32 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
         </div>
         <div class="ridges"></div>
       </article>
+      <article class="cart box" style="--band:var(--band-2)">
+        <div class="cart-top"><span>RAG &middot; EVALUATION</span></div>
+        <div class="cart-body">
+          <h3>RAG Eval</h3>
+          <p>Measures retrieval quality against labelled questions instead of relying on intuition.</p>
+          <ul class="loot"><li><b>27</b><span>configurations evaluated</span></li><li><b>875</b><span>Python modules</span></li></ul>
+          <ul class="chips"><li>Python</li><li>FastAPI</li><li>NumPy</li><li>RAG Evaluation</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>Problem</h4><p>A RAG answer can sound plausible even when retrieval missed the useful passage. Without labelled questions and ranking metrics, changing chunking or retrieval is guesswork—and generation can hide retrieval failures.</p></section>
+            <section><h4>Approach</h4><ul>
+              <li>Built a benchmark from <strong>875 Python standard-library modules</strong> and <strong>930 docstring-derived questions</strong>; evaluated 27 configurations on a 150-question development split.</li>
+              <li>Compared fixed, recursive, Markdown-aware, and Python AST chunking with BM25, dense, and reciprocal-rank-fusion hybrid retrieval.</li>
+              <li>Measured Recall@k, MRR, nDCG, and latency percentiles. Each generated sentence carries a citation checked against its source passage; without an LLM key, answers are extractive.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Documents</li><li>Chunk strategies</li><li>BM25 / dense / hybrid</li><li>Ranked passages</li><li>Cited answer + metrics</li></ul><p class="case-caption">FastAPI serves search, upload, grounded Q&amp;A, and evaluation. Uploaded text is memory-resident, size-limited, and expires.</p></section>
+            <section><h4>Findings</h4><ul>
+              <li><strong>Structure-aware chunking won, once the corpus was realistic.</strong> AST chunks with BM25 reached <strong>0.960 top-1</strong>, against 0.860 for fixed windows of the same size. On an earlier 93-document corpus AST chunking lost; the result reversed at 875 documents. A benchmark too small to discriminate produces confident wrong conclusions.</li>
+              <li><strong>Hybrid retrieval added nothing here.</strong> It cost 0.013 top-1 and roughly four times the latency, because the docstring-derived questions share vocabulary with the source. This describes this dataset, not every user's documents.</li>
+              <li><strong>Larger chunks hurt dense retrieval badly:</strong> top-1 fell from 0.913 to 0.587 as chunks grew from 512 to 2,000 characters.</li>
+            </ul></section>
+            <section><h4>Engineering lesson</h4><p>An overnight-suspension outlier distorted an early latency mean. The harness now reports p50, p95, and maximum latency instead, making the measurement limit visible rather than hiding it in an average. The TF-IDF index is stored sparsely so the full corpus fits in a small deployed container, and CI runs on every push.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://rag-eval-7psf.onrender.com" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/rag-eval" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
       <article class="cart box" style="--band:var(--band-6)">
         <div class="cart-top"><span>LLM &middot; FINE-TUNING</span></div>
         <div class="cart-body">
@@ -606,6 +634,28 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
             <section><h4>Outcome</h4><p>On 200 held-out examples (165 executable), execution accuracy improved from <strong>66.7% to 71.5%</strong> and exact-match from <strong>23.5% to 31.0%</strong> (+7.5 points, about 32% relative), from a single ~30-minute training run. Execution-match is the more meaningful number: two differently written queries can return the same correct result.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://huggingface.co/spaces/JayaHareeswarReddy/nl2sql" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/nl2sql" target="_blank" rel="noopener">Code on GitHub &#8599;</a><a class="btn" href="https://huggingface.co/JayaHareeswarReddy/nl2sql-qlora" target="_blank" rel="noopener">Model &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-1)">
+        <div class="cart-top"><span>POSTGRES &middot; CDC PIPELINE</span></div>
+        <div class="cart-body">
+          <h3>ChangeStream</h3>
+          <p>A local-first change-data-capture pipeline: PostgreSQL row changes stream through Debezium and Kafka into a separate read model, with replay-safe processing.</p>
+          <ul class="loot"><li><b>At-least-once</b><span>delivery</span></li><li><b>Idempotent</b><span>replays</span></li><li><b>Dead-letter</b><span>queue</span></li></ul>
+          <ul class="chips"><li>PostgreSQL</li><li>Debezium</li><li>Kafka</li><li>Python</li><li>FastAPI</li><li>Docker</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>Problem</h4><p>Downstream systems need committed database changes in near real time. Polling the source is slow and lossy, and a naive consumer can drop or double-apply events when it restarts.</p></section>
+            <section><h4>Approach</h4><ul>
+              <li><strong>Capture:</strong> Debezium reads committed changes from PostgreSQL's write-ahead log through the built-in <code>pgoutput</code> logical decoding plugin and publishes create, update, and delete events to Kafka.</li>
+              <li><strong>Project:</strong> a Python consumer applies each event to a separate read model and commits the Kafka offset only after the database transaction succeeds.</li>
+              <li><strong>Protect:</strong> malformed or unsupported messages go to a dead-letter queue instead of blocking the partition. Their offsets are committed but never applied, so the gaps in the event log show the dead-letter handling working.</li>
+              <li><strong>Verify:</strong> a pytest suite runs in GitHub Actions CI, and a browser control panel drives inserts, updates, deletes and a deliberately malformed event without a terminal.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>PostgreSQL WAL</li><li>Debezium</li><li>Kafka</li><li>Python consumer</li><li>Read model</li></ul><p class="case-caption">Offsets are committed after the read-model write, and projections are idempotent on topic/partition/offset, so replays are safe.</p></section>
+            <section><h4>Outcome &amp; trade-off</h4><p>Delivers at-least-once, replay-safe CDC with a browser dashboard for consumer lag, component health, event history, and quarantined records, plus a control panel that drives the pipeline without a terminal. As a single-node local demo it runs one broker and one partition, not a production high-availability setup.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/ChangeStream" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
         <div class="ridges"></div>
       </article>
@@ -631,25 +681,49 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
         </div>
         <div class="ridges"></div>
       </article>
-      <article class="cart box" style="--band:var(--band-1)">
-        <div class="cart-top"><span>POSTGRES &middot; CDC PIPELINE</span></div>
+      <article class="cart box" style="--band:var(--band-3)">
+        <div class="cart-top"><span>REAL-TIME &middot; CRDT SYNC</span></div>
         <div class="cart-body">
-          <h3>ChangeStream</h3>
-          <p>A local-first change-data-capture pipeline: PostgreSQL row changes stream through Debezium and Kafka into a separate read model, with replay-safe processing.</p>
-          <ul class="loot"><li><b>At-least-once</b><span>delivery</span></li><li><b>Idempotent</b><span>replays</span></li><li><b>Dead-letter</b><span>queue</span></li></ul>
-          <ul class="chips"><li>PostgreSQL</li><li>Debezium</li><li>Kafka</li><li>Python</li><li>FastAPI</li><li>Docker</li></ul>
+          <h3>Collab Notes</h3>
+          <p>A real-time collaborative notes editor: share a link and write together with live cursors, comments, version history and view-only or private sharing. Edits merge conflict-free, even after working offline.</p>
+          <ul class="loot"><li><b>CRDT</b><span>conflict-free merges</span></li><li><b>Offline</b><span>edits merge on reconnect</span></li><li><b>2-browser</b><span>end-to-end tests</span></li></ul>
+          <ul class="chips"><li>TypeScript</li><li>Next.js</li><li>React</li><li>Yjs</li><li>Hocuspocus</li><li>Tiptap</li><li>WebSockets</li><li>SQLite</li><li>Playwright</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
-            <section><h4>Problem</h4><p>Downstream systems need committed database changes in near real time. Polling the source is slow and lossy, and a naive consumer can drop or double-apply events when it restarts.</p></section>
+            <figure class="case-shot"><img src="img/collab-notes.webp" width="960" height="600" loading="lazy" decoding="async" alt="Collab Notes editor showing a shared note with a to-do list, a table, a code block and two collaborators online"></figure>
+            <section><h4>Problem</h4><p>When several people edit one document at once, everyone has to see changes immediately, and edits made at the same moment, or while someone was offline, have to merge without overwriting anyone. Access rules also have to hold on the live connection, not only in the interface.</p></section>
             <section><h4>Approach</h4><ul>
-              <li><strong>Capture:</strong> Debezium reads committed changes from PostgreSQL's write-ahead log through the built-in <code>pgoutput</code> logical decoding plugin and publishes create, update, and delete events to Kafka.</li>
-              <li><strong>Project:</strong> a Python consumer applies each event to a separate read model and commits the Kafka offset only after the database transaction succeeds.</li>
-              <li><strong>Protect:</strong> malformed or unsupported messages go to a dead-letter queue instead of blocking the partition. Their offsets are committed but never applied, so the gaps in the event log show the dead-letter handling working.</li>
-              <li><strong>Verify:</strong> a pytest suite runs in GitHub Actions CI, and a browser control panel drives inserts, updates, deletes and a deliberately malformed event without a terminal.</li>
+              <li><strong>CRDT sync:</strong> each note is a Yjs document holding the Tiptap/ProseMirror body, a <code>Y.Text</code> title and a <code>Y.Map</code> of comment threads, so concurrent and offline edits merge without locks.</li>
+              <li><strong>One origin:</strong> a custom Node.js server passes HTTP to Next.js and WebSocket upgrades on <code>/collab</code> to Hocuspocus. The sync server sees the same session cookie as the app and authorizes every connection in <code>onConnect</code>; view-only users get read-only connections, even with a modified client.</li>
+              <li><strong>Versions:</strong> automatic snapshots every 10 minutes while people edit, plus named versions. A version is previewed in a temporary document and restored as a normal, undoable edit.</li>
+              <li><strong>Sharing:</strong> edit, view-only or private link access. When access changes, the server drops live connections for that note and clients reconnect under the new rules. Sign-in is GitHub OAuth with a signed JWT in an httpOnly cookie.</li>
             </ul></section>
-            <section><h4>Architecture</h4><ul class="case-architecture"><li>PostgreSQL WAL</li><li>Debezium</li><li>Kafka</li><li>Python consumer</li><li>Read model</li></ul><p class="case-caption">Offsets are committed after the read-model write, and projections are idempotent on topic/partition/offset, so replays are safe.</p></section>
-            <section><h4>Outcome &amp; trade-off</h4><p>Delivers at-least-once, replay-safe CDC with a browser dashboard for consumer lag, component health, event history, and quarantined records, plus a control panel that drives the pipeline without a terminal. As a single-node local demo it runs one broker and one partition, not a production high-availability setup.</p></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Tiptap editor</li><li>WebSocket /collab</li><li>Hocuspocus + Yjs</li><li>Access check</li><li>SQLite (node:sqlite)</li></ul><p class="case-caption">One Node.js process on one port: Next.js 16 pages, API routes and OAuth beside the Hocuspocus sync server. Ships as one Docker container.</p></section>
+            <section><h4>Outcome</h4><p>A live app with presence avatars, follow mode, comment threads on selected text, slash commands, Markdown export and light and dark themes. Integration tests run real WebSocket clients against the sync server (convergence, persistence across restarts, private and view-only access, forged cookies, versions), and Playwright drives two browsers through co-editing, comments, version restore and sharing. The demo runs on Render's free plan, so the first visit can take about 30&nbsp;s to wake and notes reset on redeploy.</p></section>
           </div></details>
-          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/ChangeStream" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+          <p class="cart-links"><a class="btn" href="https://collab-notes-w0qg.onrender.com/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/collab-notes" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-6)">
+        <div class="cart-top"><span>ML EDUCATION &middot; 3D GAME</span></div>
+        <div class="cart-body">
+          <h3>Gradient Isles</h3>
+          <p>A 3D browser game that teaches machine learning through playable levels: drag a regression line, roll a ball down a loss surface, slide a classification threshold.</p>
+          <ul class="loot"><li><b>4</b><span>islands</span></li><li><b>12</b><span>playable levels</span></li><li><b>0</b><span>ML libraries</span></li></ul>
+          <ul class="chips"><li>TypeScript</li><li>React</li><li>three.js</li><li>React Three Fiber</li><li>Zustand</li><li>KaTeX</li><li>Vite</li><li>Vitest</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <figure class="case-shot"><img src="img/gradient-isles.webp" width="960" height="600" loading="lazy" decoding="async" alt="Gradient Isles level Roll downhill: a ball on a 3D loss surface, a learning-rate slider and the live notebook"></figure>
+            <section><h4>Problem</h4><p>Gradient descent, learning rates and precision versus recall are usually taught with static slides and formulas, so beginners memorize them without seeing how the numbers behave.</p></section>
+            <section><h4>Approach</h4><ul>
+              <li><strong>Play, don't read:</strong> you fly between floating islands, each a chapter with three levels (Basecamp, Data Shore, Regression Valley, Classification Forest). You drag a regression line while the error squares shrink, pick a learning rate and step a ball down a 3D loss surface, and move a threshold while a confusion matrix updates.</li>
+              <li><strong>Compute what it teaches:</strong> least squares, gradient descent, polynomial fitting, sigmoid, log loss and correlation are written from scratch in TypeScript, with no ML library.</li>
+              <li><strong>Live maths:</strong> a notebook shows KaTeX formulas filled with your own numbers and downloads as a multi-page PDF (html2canvas + jsPDF).</li>
+              <li><strong>Keep progress:</strong> a Zustand store with persist saves stars, results and your place in <code>localStorage</code>. No login, no server.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Hash router</li><li>3D world map (three.js + R3F)</li><li>Level</li><li>From-scratch ML maths</li><li>Live notebook + PDF</li></ul><p class="case-caption">Every screen and big library is its own chunk: the map loads about 340&nbsp;KB gzipped; KaTeX, the notebook and PDF tools load on demand; phones render at lower resolution without post-processing.</p></section>
+            <section><h4>Outcome</h4><p>Live on GitHub Pages, deployed by GitHub Actions only after the Vitest suite passes. The tests check the maths (the closed-form line fit matches gradient descent, log loss is ln&nbsp;2 for a coin-flip model) and the game store. The notebook has 24 pages and 76 exam and interview questions. Neural Network City, Vision Isle and Transformer Tower show on the map as locked islands still to come.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://jayahareeswarreddy.github.io/gradient-isles/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/gradient-isles" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
         <div class="ridges"></div>
       </article>
@@ -715,32 +789,6 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
             <section><h4>Outcome</h4><p>In a real two-session Claude Code test, session 2 checked the repo against the handoff, added exactly the recorded next test, and did not reopen the recorded decision or retry the rejected approach. With the skill alone, session 1 skipped it, so the README ships a one-line CLAUDE.md rule that makes it reliable.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/where-we-left-off" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
-        </div>
-        <div class="ridges"></div>
-      </article>
-      <article class="cart box" style="--band:var(--band-2)">
-        <div class="cart-top"><span>RAG &middot; EVALUATION</span></div>
-        <div class="cart-body">
-          <h3>RAG Eval</h3>
-          <p>Measures retrieval quality against labelled questions instead of relying on intuition.</p>
-          <ul class="loot"><li><b>27</b><span>configurations evaluated</span></li><li><b>875</b><span>Python modules</span></li></ul>
-          <ul class="chips"><li>Python</li><li>FastAPI</li><li>NumPy</li><li>RAG Evaluation</li></ul>
-          <details><summary>Open case study</summary><div class="case-study">
-            <section><h4>Problem</h4><p>A RAG answer can sound plausible even when retrieval missed the useful passage. Without labelled questions and ranking metrics, changing chunking or retrieval is guesswork—and generation can hide retrieval failures.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li>Built a benchmark from <strong>875 Python standard-library modules</strong> and <strong>930 docstring-derived questions</strong>; evaluated 27 configurations on a 150-question development split.</li>
-              <li>Compared fixed, recursive, Markdown-aware, and Python AST chunking with BM25, dense, and reciprocal-rank-fusion hybrid retrieval.</li>
-              <li>Measured Recall@k, MRR, nDCG, and latency percentiles. Each generated sentence carries a citation checked against its source passage; without an LLM key, answers are extractive.</li>
-            </ul></section>
-            <section><h4>Architecture</h4><ul class="case-architecture"><li>Documents</li><li>Chunk strategies</li><li>BM25 / dense / hybrid</li><li>Ranked passages</li><li>Cited answer + metrics</li></ul><p class="case-caption">FastAPI serves search, upload, grounded Q&amp;A, and evaluation. Uploaded text is memory-resident, size-limited, and expires.</p></section>
-            <section><h4>Findings</h4><ul>
-              <li><strong>Structure-aware chunking won, once the corpus was realistic.</strong> AST chunks with BM25 reached <strong>0.960 top-1</strong>, against 0.860 for fixed windows of the same size. On an earlier 93-document corpus AST chunking lost; the result reversed at 875 documents. A benchmark too small to discriminate produces confident wrong conclusions.</li>
-              <li><strong>Hybrid retrieval added nothing here.</strong> It cost 0.013 top-1 and roughly four times the latency, because the docstring-derived questions share vocabulary with the source. This describes this dataset, not every user's documents.</li>
-              <li><strong>Larger chunks hurt dense retrieval badly:</strong> top-1 fell from 0.913 to 0.587 as chunks grew from 512 to 2,000 characters.</li>
-            </ul></section>
-            <section><h4>Engineering lesson</h4><p>An overnight-suspension outlier distorted an early latency mean. The harness now reports p50, p95, and maximum latency instead, making the measurement limit visible rather than hiding it in an average. The TF-IDF index is stored sparsely so the full corpus fits in a small deployed container, and CI runs on every push.</p></section>
-          </div></details>
-          <p class="cart-links"><a class="btn" href="https://rag-eval-7psf.onrender.com" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/rag-eval" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
         <div class="ridges"></div>
       </article>
