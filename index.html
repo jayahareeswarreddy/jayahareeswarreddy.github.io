@@ -574,16 +574,18 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="loot"><li><b>84%</b><span>fewer tokens*</span></li><li><b>3/3</b><span>loops stopped</span></li></ul>
           <ul class="chips"><li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>Docker</li><li>OpenAI API</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
-            <section><h4>Problem</h4><p>Agents call the model in a loop with no per-task ceiling. A stuck agent repeats the same tool call, flips between two actions or retries into the same error, and a single 100&nbsp;KB tool output gets resent on every later step. The cost shows up on the invoice.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li><strong>Drop-in proxy:</strong> agents only change their <code>base_url</code>. Each task gets a <code>run_id</code>; streaming and non-streaming calls are forwarded, with token usage taken from the provider.</li>
-              <li><strong>Hard budgets:</strong> per-run step, token and USD limits are checked before each call and return a structured error naming the limit. Past 75% of the budget the run switches to a cheaper model.</li>
-              <li><strong>Loop detection:</strong> tool calls are hashed as name + canonical JSON arguments, and tool errors are hashed with numbers, ids and paths masked. Repeats, A/B oscillation or the same error trip a circuit breaker.</li>
-              <li><strong>Trimming:</strong> huge logs keep their first and last lines plus every error line; JSON is compacted while staying valid; old history is dropped without splitting tool calls from their results.</li>
-              <li><strong>Many workers:</strong> run state is locked per run (SQLite write lock, PostgreSQL row lock), so concurrent workers never exceed a limit.</li>
+            <section><h4>In plain words</h4><p>AI agents get work done by calling a language model over and over until a task is finished, and every call costs money. tokenguard sits between the agent and the model like a fuse box: it counts what each task spends, cuts it off when it loops or goes over budget, and shrinks oversized inputs before they are sent.</p></section>
+            <section><h4>Problem</h4><p>An agent can get stuck. It calls the same tool with the same arguments, flips between two actions, or retries into the same error, and nothing stops it. Meanwhile a single 100&nbsp;KB log output gets resent with every later step. The cost only shows up on the invoice.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Drop-in:</strong> the agent changes one setting, its <code>base_url</code>, so its calls go to tokenguard instead of straight to the provider. Each task gets a <code>run_id</code> so all its calls are counted together. Streaming and normal calls both pass through, with token usage taken from the provider's reply.</li>
+              <li><strong>Budgets:</strong> before every call it checks the task's step, token and dollar limits. Over a limit, the agent gets a clear error naming which one. Past 75% of the budget, the task is switched to a cheaper model.</li>
+              <li><strong>Loop detection:</strong> every tool call is fingerprinted from its name and arguments, and every error from its text with numbers, ids and paths masked, so two copies of the same failure match. The same call repeating, two calls alternating, or the same error coming back trips a circuit breaker that stops the task.</li>
+              <li><strong>Trimming:</strong> huge logs keep their first and last lines plus every error line; JSON is compacted but stays valid; old history is dropped without separating a tool call from its result.</li>
+              <li><strong>Many workers at once:</strong> each task's counters are locked while they are updated (a SQLite write lock or a PostgreSQL row lock), so two workers can't both slip past the same limit.</li>
             </ul></section>
-            <section><h4>Architecture</h4><ul class="case-architecture"><li>Agent / OpenAI SDK</li><li>Budget + loop + trim guardrails</li><li>Model router</li><li>Upstream LLM</li><li>Trace store + replay CLI</li></ul><p class="case-caption">FastAPI and Pydantic v2; traces in SQLite or PostgreSQL; offline mock provider, so the tests and benchmark run without an API key.</p></section>
-            <section><h4>Outcome</h4><p>*In a 7-scenario simulated agent benchmark (scripted model, same behaviour with guardrails off and on), tokens fell by <strong>84%</strong> and cost per task from <strong>$0.44 to $0.02</strong>. All 3 loop scenarios were stopped within 3&ndash;6 steps, and the normal task was unaffected. A 4-worker race test lets exactly 20 of 48 requests through a 20-step limit; without the locking, 33&ndash;44 got through. Gateway overhead is about 1&nbsp;ms per call at the median.</p></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Agent / OpenAI SDK</li><li>Budget + loop + trim guardrails</li><li>Model router</li><li>Upstream LLM</li><li>Trace store + replay CLI</li></ul><p class="case-caption">FastAPI and Pydantic v2. Every step (tokens, cost, latency, guardrail actions) is stored in SQLite or PostgreSQL and can be replayed from the CLI. A mock model lets the tests and benchmark run without an API key.</p></section>
+            <section><h4>Results</h4><p>*In a 7-scenario simulated agent benchmark, where a scripted model behaves the same with guardrails off and on, tokens fell by <strong>84%</strong> and cost per task from <strong>$0.44 to $0.02</strong>. All 3 looping scenarios were stopped within 3&ndash;6 steps, and the normal task was unaffected. In a race test, 4 workers sent 48 requests against a 20-step limit: exactly 20 got through, against 33&ndash;44 without the locking. Gateway overhead is about 1&nbsp;ms per call at the median.</p></section>
+            <section><h4>Limits</h4><p>The benchmark uses a scripted model so the comparison is repeatable; it has not yet been measured against a real model.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/tokenguard" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -597,19 +599,21 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="loot"><li><b>27</b><span>configurations evaluated</span></li><li><b>875</b><span>Python modules</span></li></ul>
           <ul class="chips"><li>Python</li><li>FastAPI</li><li>NumPy</li><li>RAG Evaluation</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
-            <section><h4>Problem</h4><p>A RAG answer can sound plausible even when retrieval missed the useful passage. Without labelled questions and ranking metrics, changing chunking or retrieval is guesswork—and generation can hide retrieval failures.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li>Built a benchmark from <strong>875 Python standard-library modules</strong> and <strong>930 docstring-derived questions</strong>; evaluated 27 configurations on a 150-question development split.</li>
-              <li>Compared fixed, recursive, Markdown-aware, and Python AST chunking with BM25, dense, and reciprocal-rank-fusion hybrid retrieval.</li>
-              <li>Measured Recall@k, MRR, nDCG, and latency percentiles. Each generated sentence carries a citation checked against its source passage; without an LLM key, answers are extractive.</li>
+            <section><h4>In plain words</h4><p>RAG (retrieval-augmented generation) is how a chatbot answers from your documents: it first searches for the relevant passages, then a model writes the answer from them. If the search picks the wrong passage, the answer can still sound confident. RAG Eval tests the search step on its own, using questions whose correct passage is known, so you can see which setup actually finds it.</p></section>
+            <section><h4>Problem</h4><p>RAG systems are often tuned by trying a few questions and judging the answers by eye. A fluent answer can hide that retrieval missed the useful passage, so changing how documents are split or searched becomes guesswork.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>A test with known answers:</strong> <strong>875 Python standard-library modules</strong> are the documents, and <strong>930 questions</strong> are built from their docstrings, so each question has a known correct source. 27 configurations were scored on a 150-question development split.</li>
+              <li><strong>Four ways to split documents (chunking):</strong> fixed-size windows, recursive splitting, Markdown-aware splitting, and splitting along Python's syntax tree (AST), so each chunk is a whole function or class.</li>
+              <li><strong>Three ways to search:</strong> BM25 (keyword matching), dense (comparing embeddings, which matches meaning rather than exact words), and hybrid (both, merged with reciprocal rank fusion).</li>
+              <li><strong>Scoring:</strong> Recall@k (was the right passage in the top k?), MRR and nDCG (how high was it ranked?), and latency percentiles. Each generated sentence cites a passage, and the citation is checked against it; without an LLM key, answers are extracted straight from the passages.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>Documents</li><li>Chunk strategies</li><li>BM25 / dense / hybrid</li><li>Ranked passages</li><li>Cited answer + metrics</li></ul><p class="case-caption">FastAPI serves search, upload, grounded Q&amp;A, and evaluation. Uploaded text is memory-resident, size-limited, and expires.</p></section>
             <section><h4>Findings</h4><ul>
-              <li><strong>Structure-aware chunking won, once the corpus was realistic.</strong> AST chunks with BM25 reached <strong>0.960 top-1</strong>, against 0.860 for fixed windows of the same size. On an earlier 93-document corpus AST chunking lost; the result reversed at 875 documents. A benchmark too small to discriminate produces confident wrong conclusions.</li>
-              <li><strong>Hybrid retrieval added nothing here.</strong> It cost 0.013 top-1 and roughly four times the latency, because the docstring-derived questions share vocabulary with the source. This describes this dataset, not every user's documents.</li>
-              <li><strong>Larger chunks hurt dense retrieval badly:</strong> top-1 fell from 0.913 to 0.587 as chunks grew from 512 to 2,000 characters.</li>
+              <li><strong>Splitting by code structure won, once the corpus was realistic.</strong> AST chunks with BM25 reached <strong>0.960 top-1</strong> (right passage ranked first), against 0.860 for fixed windows of the same size. On an earlier 93-document corpus AST chunking lost; the result reversed at 875 documents. A benchmark too small to tell setups apart produces confident wrong conclusions.</li>
+              <li><strong>Hybrid search added nothing here.</strong> It cost 0.013 top-1 and roughly four times the latency, because questions built from docstrings share vocabulary with the source, which suits keyword search. This describes this dataset, not every user's documents.</li>
+              <li><strong>Larger chunks hurt dense search badly:</strong> top-1 fell from 0.913 to 0.587 as chunks grew from 512 to 2,000 characters.</li>
             </ul></section>
-            <section><h4>Engineering lesson</h4><p>An overnight-suspension outlier distorted an early latency mean. The harness now reports p50, p95, and maximum latency instead, making the measurement limit visible rather than hiding it in an average. The TF-IDF index is stored sparsely so the full corpus fits in a small deployed container, and CI runs on every push.</p></section>
+            <section><h4>Engineering lesson</h4><p>One outlier, recorded across an overnight suspension, distorted an early average latency. The harness now reports p50, p95 and maximum latency instead, so a measurement problem is visible rather than hidden in an average. The TF-IDF index is stored sparsely so the full corpus fits in a small deployed container, and CI runs on every push.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://rag-eval-7psf.onrender.com" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/rag-eval" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -623,15 +627,16 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="loot"><li><b>66.7&rarr;71.5%</b><span>execution accuracy</span></li><li><b>QLoRA</b><span>4-bit fine-tune</span></li></ul>
           <ul class="chips"><li>Python</li><li>PyTorch</li><li>QLoRA</li><li>PEFT</li><li>Hugging Face</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
-            <section><h4>Problem</h4><p>Small general-purpose LLMs produce unreliable SQL from natural-language questions without task-specific adaptation.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li><strong>Data:</strong> GretelAI synthetic Text-to-SQL; each prompt is a system instruction, the table schema and the question, with the gold SQL as the completion.</li>
-              <li><strong>Fine-tune:</strong> 4-bit QLoRA (frozen 4-bit base weights, trainable LoRA adapters) with Unsloth and TRL's SFTTrainer, on a single free T4 GPU.</li>
-              <li><strong>Evaluate:</strong> a harness scores base and fine-tuned models on the same held-out examples: exact-match on normalized SQL, and execution-match, which runs both queries against an in-memory SQLite database and compares the result sets.</li>
-              <li><strong>Ship:</strong> the LoRA adapter is published to the Hugging Face Hub with a model card, plus a live Gradio demo on Hugging Face Spaces.</li>
+            <section><h4>In plain words</h4><p>You type a question in English, such as "how many orders were placed in March?", together with the table's columns, and get back the SQL query that answers it. I took a small open model, Qwen2.5-Coder-1.5B, trained it further for this one job, and measured whether it actually got better.</p></section>
+            <section><h4>Problem</h4><p>Small general-purpose models produce unreliable SQL from plain-English questions unless they are adapted to the task.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Data:</strong> GretelAI's synthetic Text-to-SQL dataset. Each training example is an instruction, the table schema and a question, with the correct SQL as the answer to learn.</li>
+              <li><strong>Fine-tune with QLoRA:</strong> the base model is loaded in compressed 4-bit form and kept frozen, and only small add-on layers (LoRA adapters) are trained. That is what made it fit on a single free T4 GPU, using Unsloth and TRL's SFTTrainer.</li>
+              <li><strong>Evaluate fairly:</strong> the original and fine-tuned models answer the same held-out questions they never saw in training. Exact-match compares the SQL text after normalizing it; execution-match runs both queries on an in-memory SQLite database and compares the rows they return.</li>
+              <li><strong>Ship:</strong> the LoRA adapter is published on the Hugging Face Hub with a model card, and a Gradio demo runs on Hugging Face Spaces.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>Schema + question</li><li>Qwen2.5-Coder-1.5B + LoRA</li><li>Generated SQL</li><li>SQLite execution check</li></ul><p class="case-caption">Trained with PEFT/QLoRA; evaluated on a held-out test split with both exact-match and execution metrics.</p></section>
-            <section><h4>Outcome</h4><p>On 200 held-out examples (165 executable), execution accuracy improved from <strong>66.7% to 71.5%</strong> and exact-match from <strong>23.5% to 31.0%</strong> (+7.5 points, about 32% relative), from a single ~30-minute training run. Execution-match is the more meaningful number: two differently written queries can return the same correct result.</p></section>
+            <section><h4>Results</h4><p>On 200 held-out examples (165 of them executable), execution accuracy rose from <strong>66.7% to 71.5%</strong> and exact-match from <strong>23.5% to 31.0%</strong> (+7.5 points, about 32% relative), from a single ~30-minute training run. Execution-match is the number that matters more: two queries written differently can return the same correct result, and exact-match would count one of them as wrong.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://huggingface.co/spaces/JayaHareeswarReddy/nl2sql" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/nl2sql" target="_blank" rel="noopener">Code on GitHub &#8599;</a><a class="btn" href="https://huggingface.co/JayaHareeswarReddy/nl2sql-qlora" target="_blank" rel="noopener">Model &#8599;</a></p>
         </div>
@@ -645,15 +650,17 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="loot"><li><b>At-least-once</b><span>delivery</span></li><li><b>Idempotent</b><span>replays</span></li><li><b>Dead-letter</b><span>queue</span></li></ul>
           <ul class="chips"><li>PostgreSQL</li><li>Debezium</li><li>Kafka</li><li>Python</li><li>FastAPI</li><li>Docker</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>When a row changes in a database, other systems such as a dashboard, a search index or a cache often need to know straight away. Change data capture (CDC) reads the database's own change log and turns each committed insert, update or delete into an event. ChangeStream is a working local version of that pipeline, built so a restart or a bad message never loses or double-applies a change.</p></section>
             <section><h4>Problem</h4><p>Downstream systems need committed database changes in near real time. Polling the source is slow and lossy, and a naive consumer can drop or double-apply events when it restarts.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li><strong>Capture:</strong> Debezium reads committed changes from PostgreSQL's write-ahead log through the built-in <code>pgoutput</code> logical decoding plugin and publishes create, update, and delete events to Kafka.</li>
-              <li><strong>Project:</strong> a Python consumer applies each event to a separate read model and commits the Kafka offset only after the database transaction succeeds.</li>
-              <li><strong>Protect:</strong> malformed or unsupported messages go to a dead-letter queue instead of blocking the partition. Their offsets are committed but never applied, so the gaps in the event log show the dead-letter handling working.</li>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Capture:</strong> PostgreSQL records every change in its write-ahead log (WAL) before committing it. Debezium reads that log through the built-in <code>pgoutput</code> plugin and publishes each create, update and delete as an event to Kafka.</li>
+              <li><strong>Stream:</strong> Kafka keeps events in order in a durable log, so a consumer can stop, restart and carry on from where it was.</li>
+              <li><strong>Apply:</strong> a Python consumer writes each event into a separate read model. It moves its bookmark in Kafka (the offset) only after the database write succeeds, so a crash means re-reading, never skipping. Each applied event is recorded by topic, partition and offset, so a re-read event is not applied twice.</li>
+              <li><strong>Quarantine:</strong> malformed or unsupported messages go to a dead-letter queue instead of blocking everything behind them. Their offsets are committed but they are never applied, so the gaps in the event log show the dead-letter handling working.</li>
               <li><strong>Verify:</strong> a pytest suite runs in GitHub Actions CI, and a browser control panel drives inserts, updates, deletes and a deliberately malformed event without a terminal.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>PostgreSQL WAL</li><li>Debezium</li><li>Kafka</li><li>Python consumer</li><li>Read model</li></ul><p class="case-caption">Offsets are committed after the read-model write, and projections are idempotent on topic/partition/offset, so replays are safe.</p></section>
-            <section><h4>Outcome &amp; trade-off</h4><p>Delivers at-least-once, replay-safe CDC with a browser dashboard for consumer lag, component health, event history, and quarantined records, plus a control panel that drives the pipeline without a terminal. As a single-node local demo it runs one broker and one partition, not a production high-availability setup.</p></section>
+            <section><h4>Outcome &amp; trade-off</h4><p>At-least-once, replay-safe CDC (every change arrives, possibly more than once, and repeats are ignored), with a browser dashboard for consumer lag, component health, event history and quarantined records. As a single-node local demo it runs one broker and one partition, not a production high-availability setup.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/ChangeStream" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -667,15 +674,17 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="loot"><li><b>Tool-calling</b><span>agent loop</span></li><li><b>Cited</b><span>answers</span></li></ul>
           <ul class="chips"><li>FastAPI</li><li>Groq</li><li>Embeddings</li><li>Vector search</li><li>GitHub API</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>Paste a link to a public GitHub repository and ask something like "where is login handled?". The agent searches and reads the code itself, then answers with links to the exact files and lines, so you can check every claim.</p></section>
             <section><h4>Problem</h4><p>Understanding an unfamiliar codebase is slow, and you want answers grounded in the actual code rather than a model's guesses.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li><strong>Index:</strong> fetch the repo as a zip through the GitHub API, keep code and text files, chunk them into 60-line windows with 10 lines of overlap, and embed the chunks with Jina embeddings.</li>
-              <li><strong>Agent loop:</strong> a Groq LLM runs plan, act, observe. It chooses between three tools (<code>search_code</code>, <code>read_file</code>, <code>list_files</code>) and keeps gathering context until it can answer, unlike single-step RAG.</li>
-              <li><strong>Ground:</strong> every answer cites file:line ranges that link straight to GitHub, and the system prompt makes the model say "not found" instead of guessing.</li>
-              <li><strong>Stay up:</strong> Groq rate limits (HTTP 429) trigger back-off with smaller requests; the file tree is fed into the overview and diagram prompts so the generated architecture matches the real layout.</li>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Index:</strong> the repo is downloaded as a zip through the GitHub API. Code and text files are cut into 60-line pieces that overlap by 10 lines, so nothing is cut off mid-thought, and each piece is turned into an embedding (a list of numbers capturing its meaning) with Jina embeddings.</li>
+              <li><strong>Agent loop:</strong> basic RAG searches once and answers. Here a Groq-hosted LLM plans, acts and looks at the result, choosing between three tools (<code>search_code</code>, <code>read_file</code>, <code>list_files</code>) and repeating until it has enough to answer.</li>
+              <li><strong>Grounded answers:</strong> every answer cites file:line ranges that link straight to GitHub, and the model is instructed to say "not found" rather than guess.</li>
+              <li><strong>Staying up:</strong> when Groq rate-limits a request (HTTP 429), the app backs off and retries with a smaller request. The real file tree is fed into the overview and diagram prompts, so the generated architecture matches the actual layout.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>Repo zip</li><li>Chunk + embed</li><li>Agent loop: search / read / list</li><li>Answer + file:line citations</li></ul><p class="case-caption">Lightweight on purpose: API embeddings and in-memory NumPy cosine search, no PyTorch, so it fits a free Render instance.</p></section>
-            <section><h4>Outcome</h4><p>A live web app that explains any public repository with verifiable citations, plus architecture overviews and Mermaid diagrams that can be viewed full screen or downloaded. To stay within free-tier memory it indexes one repo at a time and caps large repos at 400 files and 1,500 chunks.</p></section>
+            <section><h4>Outcome</h4><p>A live web app that explains any public repository with checkable citations, plus architecture overviews and Mermaid diagrams you can view full screen or download.</p></section>
+            <section><h4>Limits</h4><p>To stay within free-tier memory it indexes one repo at a time and caps large repos at 400 files and 1,500 chunks.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://repo-explainer-agent.onrender.com/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/repo-explainer-agent" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -690,15 +699,17 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="chips"><li>TypeScript</li><li>Next.js</li><li>React</li><li>Yjs</li><li>Hocuspocus</li><li>Tiptap</li><li>WebSockets</li><li>SQLite</li><li>Playwright</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
             <figure class="case-shot"><img src="img/collab-notes.webp" width="960" height="600" loading="lazy" decoding="async" alt="Collab Notes editor showing a shared note with a to-do list, a table, a code block and two collaborators online"></figure>
+            <section><h4>In plain words</h4><p>A shared notes editor: send a link and several people can type in the same note at the same time, see each other's cursors, comment on a sentence and roll back to an earlier version. If your connection drops you keep writing, and your edits join everyone else's when you are back online.</p></section>
             <section><h4>Problem</h4><p>When several people edit one document at once, everyone has to see changes immediately, and edits made at the same moment, or while someone was offline, have to merge without overwriting anyone. Access rules also have to hold on the live connection, not only in the interface.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li><strong>CRDT sync:</strong> each note is a Yjs document holding the Tiptap/ProseMirror body, a <code>Y.Text</code> title and a <code>Y.Map</code> of comment threads, so concurrent and offline edits merge without locks.</li>
-              <li><strong>One origin:</strong> a custom Node.js server passes HTTP to Next.js and WebSocket upgrades on <code>/collab</code> to Hocuspocus. The sync server sees the same session cookie as the app and authorizes every connection in <code>onConnect</code>; view-only users get read-only connections, even with a modified client.</li>
-              <li><strong>Versions:</strong> automatic snapshots every 10 minutes while people edit, plus named versions. A version is previewed in a temporary document and restored as a normal, undoable edit.</li>
-              <li><strong>Sharing:</strong> edit, view-only or private link access. When access changes, the server drops live connections for that note and clients reconnect under the new rules. Sign-in is GitHub OAuth with a signed JWT in an httpOnly cookie.</li>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Conflict-free merging (CRDT):</strong> each note is a Yjs document, a data structure that lets every copy accept edits on its own and still end up identical once they sync. It holds the Tiptap/ProseMirror body, a <code>Y.Text</code> title and a <code>Y.Map</code> of comment threads, so concurrent and offline edits merge without locks.</li>
+              <li><strong>One server, one address:</strong> a custom Node.js server sends normal page requests to Next.js and live WebSocket connections on <code>/collab</code> to Hocuspocus, the sync server. Because both see the same login cookie, every live connection is checked in <code>onConnect</code>; view-only users get read-only connections, even with a modified client.</li>
+              <li><strong>Version history:</strong> automatic snapshots every 10 minutes while people edit, plus named versions. A version is previewed in a temporary copy and restored as a normal edit, so the restore itself can be undone.</li>
+              <li><strong>Sharing:</strong> edit, view-only or private link access. When access changes, the server drops live connections to that note and clients reconnect under the new rules. Sign-in is GitHub OAuth with a signed JWT in an httpOnly cookie.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>Tiptap editor</li><li>WebSocket /collab</li><li>Hocuspocus + Yjs</li><li>Access check</li><li>SQLite (node:sqlite)</li></ul><p class="case-caption">One Node.js process on one port: Next.js 16 pages, API routes and OAuth beside the Hocuspocus sync server. Ships as one Docker container.</p></section>
-            <section><h4>Outcome</h4><p>A live app with presence avatars, follow mode, comment threads on selected text, slash commands, Markdown export and light and dark themes. Integration tests run real WebSocket clients against the sync server (convergence, persistence across restarts, private and view-only access, forged cookies, versions), and Playwright drives two browsers through co-editing, comments, version restore and sharing. The demo runs on Render's free plan, so the first visit can take about 30&nbsp;s to wake and notes reset on redeploy.</p></section>
+            <section><h4>Outcome</h4><p>A live app with presence avatars, follow mode, comment threads on selected text, slash commands, Markdown export and light and dark themes. Integration tests run real WebSocket clients against the sync server (convergence, persistence across restarts, private and view-only access, forged cookies, versions), and Playwright drives two browsers through co-editing, comments, version restore and sharing.</p></section>
+            <section><h4>Limits</h4><p>The demo runs on Render's free plan, so the first visit can take about 30&nbsp;s to wake and notes reset on redeploy.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://collab-notes-w0qg.onrender.com/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/collab-notes" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -713,15 +724,17 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="chips"><li>TypeScript</li><li>React</li><li>three.js</li><li>React Three Fiber</li><li>Zustand</li><li>KaTeX</li><li>Vite</li><li>Vitest</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
             <figure class="case-shot"><img src="img/gradient-isles.webp" width="960" height="600" loading="lazy" decoding="async" alt="Gradient Isles level Roll downhill: a ball on a 3D loss surface, a learning-rate slider and the live notebook"></figure>
+            <section><h4>In plain words</h4><p>A game for learning machine learning by doing it. You fly between floating islands, and each level asks you to do what a model does: drag a line until it fits the points, roll a ball downhill to find the lowest error, or slide a cut-off and watch right and wrong answers change. The maths updates live as you play.</p></section>
             <section><h4>Problem</h4><p>Gradient descent, learning rates and precision versus recall are usually taught with static slides and formulas, so beginners memorize them without seeing how the numbers behave.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li><strong>Play, don't read:</strong> you fly between floating islands, each a chapter with three levels (Basecamp, Data Shore, Regression Valley, Classification Forest). You drag a regression line while the error squares shrink, pick a learning rate and step a ball down a 3D loss surface, and move a threshold while a confusion matrix updates.</li>
+            <section><h4>How it works</h4><ul>
+              <li><strong>One idea per level:</strong> four islands (Basecamp, Data Shore, Regression Valley, Classification Forest) with three levels each. In "Roll downhill", the height of a 3D surface is the model's error, and you pick a learning rate (how big each step is) and step a ball down to the lowest point: that is gradient descent. In "Pick the threshold", a confusion matrix updates as you move the cut-off.</li>
               <li><strong>Compute what it teaches:</strong> least squares, gradient descent, polynomial fitting, sigmoid, log loss and correlation are written from scratch in TypeScript, with no ML library.</li>
-              <li><strong>Live maths:</strong> a notebook shows KaTeX formulas filled with your own numbers and downloads as a multi-page PDF (html2canvas + jsPDF).</li>
-              <li><strong>Keep progress:</strong> a Zustand store with persist saves stars, results and your place in <code>localStorage</code>. No login, no server.</li>
+              <li><strong>Live maths:</strong> a notebook shows KaTeX formulas filled in with your own numbers, and downloads as a multi-page PDF (html2canvas + jsPDF).</li>
+              <li><strong>Saved progress:</strong> a Zustand store with persist keeps stars, results and your place in <code>localStorage</code>. No login, no server.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>Hash router</li><li>3D world map (three.js + R3F)</li><li>Level</li><li>From-scratch ML maths</li><li>Live notebook + PDF</li></ul><p class="case-caption">Every screen and big library is its own chunk: the map loads about 340&nbsp;KB gzipped; KaTeX, the notebook and PDF tools load on demand; phones render at lower resolution without post-processing.</p></section>
-            <section><h4>Outcome</h4><p>Live on GitHub Pages, deployed by GitHub Actions only after the Vitest suite passes. The tests check the maths (the closed-form line fit matches gradient descent, log loss is ln&nbsp;2 for a coin-flip model) and the game store. The notebook has 24 pages and 76 exam and interview questions. Neural Network City, Vision Isle and Transformer Tower show on the map as locked islands still to come.</p></section>
+            <section><h4>Outcome</h4><p>Live on GitHub Pages, deployed by GitHub Actions only after the Vitest suite passes. The tests check the maths (the closed-form line fit matches gradient descent, log loss is ln&nbsp;2 for a coin-flip model) and the game store. The notebook has 24 pages and 76 exam and interview questions.</p></section>
+            <section><h4>Limits</h4><p>Neural Network City, Vision Isle and Transformer Tower show on the map as locked islands still to come.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://jayahareeswarreddy.github.io/gradient-isles/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/gradient-isles" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -735,15 +748,16 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="loot"><li><b>8</b><span>drift patterns checked</span></li><li><b>0</b><span>dependencies</span></li><li><b>3 OS</b><span>CI matrix</span></li></ul>
           <ul class="chips"><li>Python</li><li>Git internals</li><li>Agent skills</li><li>Claude Code hooks</li><li>GitHub Actions</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
-            <section><h4>Problem</h4><p>Ask a coding agent to fix one bug and it often refactors files nobody mentioned, deletes explanatory comments, skips the failing test, or leaves old code behind a legacy flag. Prompt rules alone don't stop it, because the agent grades its own work.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li><strong>Declare:</strong> before editing, the agent states the task and the files it needs; <code>owia.py start</code> snapshots the whole working tree as a git tree object without touching the index, stash or branches.</li>
-              <li><strong>Check the real diff:</strong> <code>owia.py check</code> diffs the two snapshots, so the user's own uncommitted work is never blamed on the agent, and flags 8 patterns: out-of-scope files, scattered or formatting-only edits, newly failing tests, removed comments, removed definitions, weakened or skipped tests, unrequested new files, and dead-code guards.</li>
-              <li><strong>Resolve:</strong> errors are reverted (a safe <code>revert</code> restores a file to its state at start), warnings are reverted or justified, and ideas go into a "suggested follow-ups" list instead of the code.</li>
-              <li><strong>Enforce:</strong> the Claude Code plugin adds a session-start reminder and a stop hook that keeps the agent working while the check reports errors.</li>
+            <section><h4>In plain words</h4><p>Ask a coding agent to fix one bug and it often changes other things too. This tool makes the agent say up front which files it needs, then checks the real changes afterwards and flags anything that goes beyond the request, so the agent has to undo it or explain it.</p></section>
+            <section><h4>Problem</h4><p>Agents refactor files nobody mentioned, delete explanatory comments, skip the failing test, or leave old code behind a legacy flag. Rules in the prompt alone don't stop it, because the agent grades its own work.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Declare:</strong> before editing, the agent states the task and the files it needs. <code>owia.py start</code> takes a snapshot of every file using git, without touching the user's staged work, stash or branches.</li>
+              <li><strong>Check the real diff:</strong> <code>owia.py check</code> compares that snapshot with the files now, so the user's own uncommitted work is never blamed on the agent. It flags 8 patterns: out-of-scope files, scattered or formatting-only edits, newly failing tests, removed comments, removed definitions, weakened or skipped tests, unrequested new files, and old code kept behind a dead flag.</li>
+              <li><strong>Resolve:</strong> errors are reverted (a safe <code>revert</code> restores a file to how it was at the start), warnings are reverted or justified, and improvement ideas go into a "suggested follow-ups" list instead of the code.</li>
+              <li><strong>Enforce:</strong> the Claude Code plugin adds a reminder at session start and a stop hook that keeps the agent working while the check still reports errors.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>Declared scope</li><li>Tree snapshot</li><li>Agent edits</li><li>Snapshot diff</li><li>8 pattern checks</li><li>Revert or justify</li></ul><p class="case-caption">Pure standard-library Python 3.8+ and git. Installs via npx skills add, a Claude Code plugin, or install scripts.</p></section>
-            <section><h4>Outcome</h4><p>CI is green on Linux, macOS and Windows for Python 3.8 and 3.12. Real Claude Code runs showed agents skip skills on "obvious" fixes: with the skill alone it was used in <strong>1 of 3 runs</strong>; with a one-line rule in CLAUDE.md, <strong>3 of 3</strong>. The README now ships that rule.</p></section>
+            <section><h4>Outcome</h4><p>CI is green on Linux, macOS and Windows for Python 3.8 and 3.12. Real Claude Code runs showed that agents skip skills on "obvious" fixes: with the skill alone it was used in <strong>1 of 3 runs</strong>; with a one-line rule in CLAUDE.md, <strong>3 of 3</strong>. The README now ships that rule.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/only-what-i-asked" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -757,10 +771,11 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="loot"><li><b>3rd try</b><span>forced STOP</span></li><li><b>0</b><span>dependencies</span></li></ul>
           <ul class="chips"><li>Python</li><li>Agent skills</li><li>Claude Code hooks</li><li>CLI design</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
-            <section><h4>Problem</h4><p>When a test fails, agents often try small variations of the same fix over and over. Each retry looks like a new idea from the inside, so the loop burns time and tokens, and can end with the agent "fixing" it by weakening the test.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li><strong>Signature errors:</strong> the script picks the real error line, not the traceback frames, and normalizes away numbers, file:line locations, paths, hex addresses and timestamps, so <code>assert 19.5 == 10</code> and <code>assert 19.0 == 10</code> count as the same failure.</li>
-              <li><strong>Escalate by exit code:</strong> 0 on the first attempt, 1 on the second (the next fix must be a different kind, based on evidence), 2 on the third, or after six attempts in a row without solving: STOP and switch to root-cause mode or ask the user.</li>
+            <section><h4>In plain words</h4><p>When a test keeps failing, coding agents tend to try small variations of the same fix again and again. This skill keeps a log of every attempt, notices when the same error comes back, and after two misses makes the agent stop guessing and find the actual cause, or ask you.</p></section>
+            <section><h4>Problem</h4><p>Each retry looks like a new idea from the inside, so the loop burns time and tokens, and it can end with the agent "fixing" the problem by weakening the test.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Recognize the same error:</strong> the script picks out the real error line, not the traceback around it, and strips out numbers, file:line locations, paths, memory addresses and timestamps. So <code>assert 19.5 == 10</code> and <code>assert 19.0 == 10</code> count as the same failure.</li>
+              <li><strong>Escalate step by step:</strong> the first attempt is fine; the second gets a warning that the next fix must be a different kind, based on evidence; the third, or six attempts in a row without solving it, means STOP: switch to root-cause debugging or ask the user. The script signals each stage with its exit code (0, 1, 2).</li>
               <li><strong>Count automatically:</strong> a Claude Code hook watches failed test and build commands, so loops are caught even when the agent never logs an attempt.</li>
               <li><strong>No cheating:</strong> the skill forbids escaping a loop by skipping tests, loosening assertions, swallowing exceptions or hardcoding expected values.</li>
             </ul></section>
@@ -779,14 +794,15 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="loot"><li><b>&lt;80</b><span>lines per handoff</span></li><li><b>Any</b><span>agent can resume</span></li></ul>
           <ul class="chips"><li>Agent skills</li><li>Claude Code hooks</li><li>Python</li><li>Markdown</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>A shift-handover note for coding agents. At the end of a session the agent writes a short HANDOFF.md saying what it was doing, what was decided and what to do next; the next session, or a different agent, reads it and carries on instead of starting from scratch.</p></section>
             <section><h4>Problem</h4><p>Every new agent session starts from zero. You re-explain the project, the agent reopens decisions you already made and retries the fix that failed yesterday, and long sessions lose details when they are compacted.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li><strong>Write from facts:</strong> at the end of a session the agent gathers git state and runs the tests, then writes the goal, state, decisions with reasons, approaches tried and rejected, gotchas, and the exact next step.</li>
-              <li><strong>Resume with a check:</strong> the next session compares the recorded branch, commit and changes with the repo, warns when the note may be stale, summarizes in three lines, and never retries anything under "Tried and rejected".</li>
-              <li><strong>Load automatically:</strong> a Claude Code session-start hook injects HANDOFF.md into context, and the file is kept out of commits through <code>.git/info/exclude</code>.</li>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Write from facts:</strong> at the end of a session the agent checks git state and runs the tests, then writes the goal, current state, decisions with reasons, approaches tried and rejected, gotchas and the exact next step, in under 80 lines.</li>
+              <li><strong>Resume with a check:</strong> the next session compares the recorded branch, commit and changes with the repo, warns when the note may be out of date, sums up in three lines, and never retries anything listed under "Tried and rejected".</li>
+              <li><strong>Load automatically:</strong> a Claude Code session-start hook puts HANDOFF.md into the agent's context, and the file is kept out of commits through <code>.git/info/exclude</code>.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>Session 1 ends</li><li>Verified HANDOFF.md</li><li>Start hook</li><li>State check</li><li>Next step</li></ul><p class="case-caption">Plain Markdown, so a handoff from Claude Code can be picked up by Codex, Cursor or a teammate.</p></section>
-            <section><h4>Outcome</h4><p>In a real two-session Claude Code test, session 2 checked the repo against the handoff, added exactly the recorded next test, and did not reopen the recorded decision or retry the rejected approach. With the skill alone, session 1 skipped it, so the README ships a one-line CLAUDE.md rule that makes it reliable.</p></section>
+            <section><h4>Outcome</h4><p>In a real two-session Claude Code test, session 2 checked the repo against the handoff, added exactly the recorded next test, and did not reopen the recorded decision or retry the rejected approach. With the skill alone, session 1 skipped writing the note, so the README ships a one-line CLAUDE.md rule that makes it reliable.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/where-we-left-off" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -800,14 +816,15 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="loot"><li><b>14</b><span>FastAPI endpoints</span></li><li><b>24</b><span>career paths</span></li></ul>
           <ul class="chips"><li>Python</li><li>FastAPI</li><li>Groq / OpenAI</li><li>MongoDB</li><li>React</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
-            <section><h4>Problem</h4><p>Career suggestions are more useful when people can see how their current skills fit a role and what they could learn next. Model-only recommendations can be inconsistent, difficult to validate, or unavailable when a provider key is missing.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li>Rank skills against a curated catalogue of <strong>24 career paths</strong> with deterministic weighted matching; keep role scores and skill-gap arithmetic outside the model.</li>
-              <li>Use Groq (Llama 3.3 70B) by default or switch to OpenAI by configuration, for explanations and roadmap detail only. Request JSON, validate it against JSON Schemas, and on failure retry with the validation error fed back to the model (exponential backoff with jitter), then fall back to rule-based responses.</li>
-              <li>Keep MongoDB optional: saved profiles persist when it is available, while the service remains usable with an in-memory store without it.</li>
+            <section><h4>In plain words</h4><p>Enter your skills and get the career roles they fit best, the skills you are missing for each role, and a learning roadmap. The matching is plain arithmetic, so results are consistent; an LLM adds explanations on top, and the app still works when no model is available.</p></section>
+            <section><h4>Problem</h4><p>Career suggestions are more useful when people can see how their current skills fit a role and what to learn next. Recommendations that come only from a model can be inconsistent, hard to check, or unavailable when a provider key is missing.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Deterministic matching:</strong> skills are scored against a curated catalogue of <strong>24 career paths</strong> with weighted matching. Role scores and skill-gap numbers are calculated in code, never by the model.</li>
+              <li><strong>LLM for explanations only:</strong> Groq (Llama 3.3 70B) by default, or OpenAI by configuration, writes explanations and roadmap detail. Its reply must be JSON that passes a JSON Schema; if not, it is retried with the validation error fed back (with exponential backoff and jitter), and finally falls back to rule-based responses.</li>
+              <li><strong>Optional database:</strong> saved profiles persist in MongoDB when it is available, and the service keeps working with an in-memory store when it is not.</li>
             </ul></section>
             <section><h4>Architecture</h4><ul class="case-architecture"><li>React skills form</li><li>FastAPI</li><li>Deterministic role scoring</li><li>Optional LLM enrichment</li><li>Validated results</li></ul><p class="case-caption">Provider calls run off the async event loop; health reporting exposes retries, schema rejections, and fallback counts.</p></section>
-            <section><h4>Outcome</h4><p>The service returns structured role matches, skill gaps, and learning roadmaps through 14 endpoints, and stays fully functional with no API key: <code>GET /health</code> reports which path is live. <strong>43 API tests</strong> run in CI without MongoDB or an API key, exercising the fallback path as a supported configuration, and the frontend deploys to GitHub Pages.</p></section>
+            <section><h4>Outcome</h4><p>Structured role matches, skill gaps and learning roadmaps through 14 endpoints, fully working with no API key: <code>GET /health</code> reports which path is live. <strong>43 API tests</strong> run in CI without MongoDB or an API key, so the fallback path is tested as a supported setup, and the frontend deploys to GitHub Pages.</p></section>
           </div></details>
           <p class="cart-links"><a class="btn" href="https://jayahareeswarreddy.github.io/FutureTrack-AI/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/FutureTrack-AI" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
         </div>
@@ -821,12 +838,13 @@ dialog::backdrop{background:rgb(10 15 22 / .6)}
           <ul class="loot"><li><b>99%</b><span>accuracy</span></li><li><b>8</b><span>MRI classes</span></li></ul>
           <ul class="chips"><li>Python</li><li>TensorFlow</li><li>Pandas</li><li>Scikit-learn</li><li>CNN</li><li>VGG16</li></ul>
           <details><summary>Open case study</summary><div class="case-study">
-            <section><h4>Problem</h4><p>Brain MRI classification needs to distinguish multiple tumor classes, and evaluation should show more than one aggregate score when checking model behavior across those classes.</p></section>
-            <section><h4>Approach</h4><ul>
-              <li>Prepared the MRI image dataset and trained a hybrid CNN–VGG16 classifier with TensorFlow.</li>
-              <li>Reviewed performance using accuracy, precision, recall, F1-score, and a confusion matrix.</li>
+            <section><h4>In plain words</h4><p>A deep learning model that looks at a brain MRI image and predicts which of eight classes it belongs to. It is a hybrid of a convolutional neural network (CNN), the standard model type for images, and VGG16, a well-known image-recognition architecture.</p></section>
+            <section><h4>Problem</h4><p>Brain MRI classification has to tell several tumor classes apart, and one overall score can hide a class the model keeps getting wrong.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Data:</strong> prepared the MRI image dataset with Pandas and trained the hybrid CNN&ndash;VGG16 classifier in TensorFlow.</li>
+              <li><strong>Evaluation beyond accuracy:</strong> precision (how often a predicted class is right), recall (how many of each class are found), F1-score, and a confusion matrix that shows which classes get mistaken for which.</li>
             </ul></section>
-            <section><h4>Outcome &amp; scope</h4><p>The project reports <strong>99% accuracy across eight classes</strong> on its evaluated dataset. This is an experimental model result, not a clinical diagnostic system.</p></section>
+            <section><h4>Outcome &amp; scope</h4><p>The project reports <strong>99% accuracy across eight classes</strong> on its evaluated dataset. This is an experimental research result, not a clinical diagnostic system.</p></section>
           </div></details>
         </div>
         <div class="ridges"></div>
