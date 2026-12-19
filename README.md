@@ -1,12 +1,12 @@
 # jayahareeswarreddy.github.io
 
-My [AI engineering portfolio](https://jayahareeswarreddy.github.io/) features 12 projects, interactive architecture diagrams, benchmark comparisons and a portfolio assistant. GitHub Pages serves index.html and resume.pdf directly.
+My [AI engineering portfolio](https://jayahareeswarreddy.github.io/ai.html) features 12 projects, interactive architecture diagrams, benchmark comparisons and a portfolio assistant.
 
 ## Arcade edition (V1)
 
-The original portfolio is preserved in arcade.html.
+The arcade portfolio is the homepage. Existing links to arcade.html also work.
 
-**Live → [jayahareeswarreddy.github.io](https://jayahareeswarreddy.github.io/arcade.html)**
+**Live → [jayahareeswarreddy.github.io](https://jayahareeswarreddy.github.io/)**
 
 Rather than the usual hero-plus-cards layout, the site borrows the vocabulary of a
 game: skills are **equipped inventory**, work history is a **quest log**, projects are
