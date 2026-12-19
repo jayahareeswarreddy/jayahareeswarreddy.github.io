@@ -1,8 +1,12 @@
 # jayahareeswarreddy.github.io
 
-My personal portfolio, built as an arcade cabinet.
+My [AI engineering portfolio](https://jayahareeswarreddy.github.io/) features 12 projects, interactive architecture diagrams, benchmark comparisons and a portfolio assistant. GitHub Pages serves index.html and resume.pdf directly.
 
-**Live → [jayahareeswarreddy.github.io](https://jayahareeswarreddy.github.io/)**
+## Arcade edition (V1)
+
+The original portfolio is preserved in arcade.html.
+
+**Live → [jayahareeswarreddy.github.io](https://jayahareeswarreddy.github.io/arcade.html)**
 
 Rather than the usual hero-plus-cards layout, the site borrows the vocabulary of a
 game: skills are **equipped inventory**, work history is a **quest log**, projects are
@@ -13,7 +17,7 @@ would rather skip the theme entirely.
 
 ## How it is built
 
-One file. `index.html` is 1,500-odd lines of hand-written HTML with the stylesheet and
+One file. `arcade.html` is 1,500-odd lines of hand-written HTML with the stylesheet and
 behaviour inlined — no framework, no bundler, no build step, no dependencies to
 install. GitHub Pages serves the file exactly as it sits in the repository.
 
@@ -21,7 +25,7 @@ That constraint is deliberate. A portfolio that needs a toolchain to deploy is a
 portfolio that quietly rots when the toolchain moves on.
 
 ```
-index.html    markup, inline <style>, inline <script>
+arcade.html    markup, inline <style>, inline <script>
 jaya.jpg      portrait
 resume.pdf    downloadable CV
 ```
@@ -47,7 +51,7 @@ cd jayahareeswarreddy.github.io
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`. Opening `index.html` straight from the filesystem
+Then open `http://localhost:8000/arcade.html`. Opening `arcade.html` straight from the filesystem
 works too; a server is only needed so `resume.pdf` resolves cleanly.
 
 ## Contact

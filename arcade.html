@@ -1,0 +1,1990 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaya Hareeswar Reddy Gudisa</title>
+<meta name="description" content="Jaya Hareeswar Reddy Gudisa: Software Engineer in applied AI, machine learning and Python backend. Python, FastAPI, RAG, AI agents, fine-tuning, Kafka and CDC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap">
+<style>
+/* Layout: a side-scroller. Sticky HUD on top, then each section is a "world" band
+   alternating sky / parchment, content capped at 1120px, hard 8-bit offset shadows throughout. */
+:root{
+  --bg:#e8f5fb; --bg-alt:#fff8e8; --card:#ffffff; --fg:#1d2733; --muted:#4a5868;
+  --line:#1d2733; --shadow:#1d2733; --primary:#0f7aa6; --primary-fg:#ffffff;
+  --coin:#f6c22e; --coin-dark:#b98300; --green:#1f9d6b; --pink:#d9467c;
+  --grass:#5cbf4a; --grass-2:#47a637; --dirt:#8a5a2b; --stage:#bfe6f6; --cloud:#ffffff; --hill:#9ad49a;
+  --footer:#1d2733; --footer-fg:#e7eef6;
+  /* label bands keep dark ink in both themes, so they stay fixed */
+  --band-ink:#1d2733; --band-1:#8fd3f0; --band-2:#f6a8c3; --band-3:#93e2b8; --band-4:#ffd86b; --band-5:#d5dce4;--band-6:#c3a7f5;
+  --f-display:"Press Start 2P", ui-monospace, "Courier New", monospace;
+  --f-hud:"VT323", ui-monospace, "Courier New", monospace;
+  --f-body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-poster:"Anton", Impact, "Arial Narrow", sans-serif;
+  --gutter:max(16px, 4vw);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1520; --bg-alt:#131c2a; --card:#18222f; --fg:#e7eef6; --muted:#a8b7c7;
+  --line:#9db3c8; --shadow:#2c4058; --primary:#41b4e2; --primary-fg:#08131c;
+  --coin:#ffd34d; --coin-dark:#c89400; --green:#4fd39a; --pink:#ff7aa8;
+  --grass:#2f7a3a; --grass-2:#276a31; --dirt:#4b3420; --stage:#1c3149; --cloud:#5b7591; --hill:#1f4a33;
+  --footer:#070b11; --footer-fg:#e7eef6; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1520; --bg-alt:#131c2a; --card:#18222f; --fg:#e7eef6; --muted:#a8b7c7;
+  --line:#9db3c8; --shadow:#2c4058; --primary:#41b4e2; --primary-fg:#08131c;
+  --coin:#ffd34d; --coin-dark:#c89400; --green:#4fd39a; --pink:#ff7aa8;
+  --grass:#2f7a3a; --grass-2:#276a31; --dirt:#4b3420; --stage:#1c3149; --cloud:#5b7591; --hill:#1f4a33;
+  --footer:#070b11; --footer-fg:#e7eef6; color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:84px}
+body{margin:0; background:var(--bg); color:var(--fg); font:400 17px/1.6 var(--f-body); -webkit-font-smoothing:antialiased}
+img,canvas{max-width:100%}
+canvas{image-rendering:pixelated; image-rendering:crisp-edges}
+a{color:inherit}
+:focus-visible{outline:3px dashed var(--primary); outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:1120px; margin:0 auto; padding-left:var(--gutter); padding-right:var(--gutter)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---------- shared pieces ---------- */
+.box{background:var(--card); border:3px solid var(--line); box-shadow:6px 6px 0 var(--shadow)}
+.btn{display:inline-flex; align-items:center; gap:10px; min-height:48px; padding:12px 18px;
+  font:400 12px/1.4 var(--f-display); letter-spacing:.04em; text-decoration:none; text-transform:uppercase;
+  background:var(--card); color:var(--fg); border:3px solid var(--line); box-shadow:5px 5px 0 var(--shadow);
+  cursor:pointer; transition:transform .12s steps(2), box-shadow .12s steps(2)}
+.btn:hover{transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--shadow)}
+.btn:active{transform:translate(5px,5px); box-shadow:0 0 0 var(--shadow)}
+.btn.primary{background:var(--primary); color:var(--primary-fg)}
+.btn.coin{background:var(--coin); color:var(--band-ink)}
+.chips{display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:0; padding:0}
+.chips li{font:400 20px/1 var(--f-hud); padding:5px 10px 4px; border:2px solid var(--line); background:var(--bg)}
+.tag{display:inline-block; font:400 9px/1 var(--f-display); letter-spacing:.06em; padding:6px 8px; color:var(--band-ink); border:2px solid var(--band-ink)}
+
+section{padding-block:88px}
+section:nth-of-type(odd){background:var(--bg-alt)}
+.sec-head{display:grid; gap:14px; margin-bottom:48px}
+.eyebrow{font:400 22px/1 var(--f-hud); letter-spacing:.08em; color:var(--primary); margin:0; text-transform:uppercase}
+h2{font:400 clamp(20px,3.2vw,32px)/1.3 var(--f-display); margin:0; text-wrap:balance; text-shadow:3px 3px 0 var(--coin)}
+.sec-head p:last-child{margin:0; max-width:60ch; color:var(--muted)}
+
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- HUD ---------- */
+.hud{position:sticky; top:0; z-index:50; background:var(--card); border-bottom:3px solid var(--line)}
+.hud .wrap{display:flex; align-items:center; gap:20px; min-height:72px}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; font:400 13px/1 var(--f-display)}
+.brand i{display:grid; place-items:center; width:40px; height:40px; background:var(--primary); color:var(--primary-fg);
+  border:3px solid var(--line); font:400 12px/1 var(--f-display); font-style:normal}
+.nav{display:flex; gap:4px; margin:0 auto; list-style:none; padding:0}
+.nav a{display:block; padding:10px 12px; font:400 10px/1 var(--f-display); text-decoration:none; text-transform:uppercase}
+.nav a:hover{background:var(--coin); color:var(--band-ink)}
+.hud-tools{display:flex; align-items:center; gap:8px}
+.toggle{min-height:40px; padding:6px 10px; font:400 20px/1 var(--f-hud); background:var(--bg); color:var(--fg);
+  border:2px solid var(--line); cursor:pointer}
+.toggle[aria-pressed="true"]{background:var(--fg); color:var(--bg)}
+.coins{position:relative; display:flex; align-items:center; gap:8px; min-height:44px; padding:6px 12px;
+  font:400 13px/1 var(--f-display); border:3px solid var(--line); box-shadow:4px 4px 0 var(--shadow); background:var(--card)}
+.coins .c{width:18px; height:18px; background:var(--coin); border:3px solid var(--coin-dark); border-radius:50%}
+.coins.bump{animation:bump .3s steps(3)}
+@keyframes bump{50%{transform:translateY(-5px)}}
+.coins .goal{font:400 18px/1 var(--f-hud); color:var(--muted)}
+.pop{position:absolute; right:6px; top:-4px; font:400 11px/1 var(--f-display); color:var(--coin-dark); pointer-events:none;
+  animation:pop .8s steps(6) forwards}
+@keyframes pop{to{transform:translateY(-26px); opacity:0}}
+
+/* ---------- hero ---------- */
+.hero{position:relative; padding-block:64px 0; background:var(--bg); overflow:hidden; border-block:3px solid var(--line)}
+.hero-grid{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:56px; align-items:center; padding-bottom:72px}
+.char{display:grid}
+.stage{position:relative; height:280px; background:var(--stage); border-bottom:3px solid var(--line); overflow:hidden}
+.cloud{position:absolute; width:96px; color:var(--cloud)}
+.cloud.c1{top:28px; left:-10%; animation:drift 38s linear infinite}
+.cloud.c2{top:86px; left:-30%; width:64px; animation:drift 52s linear infinite; animation-delay:-20s}
+@keyframes drift{to{transform:translateX(560px)}}
+.ground{position:absolute; left:0; right:0; bottom:0; height:44px;
+  background:linear-gradient(var(--grass) 0 12px, var(--grass-2) 12px 16px, var(--dirt) 16px);
+}
+.ground::before{content:""; position:absolute; inset:-8px 0 auto; height:8px;
+  background:repeating-linear-gradient(90deg, var(--grass) 0 8px, transparent 8px 24px)}
+.avatar{position:absolute; left:50%; bottom:40px; translate:-50% 0; padding:0; border:0; background:none; cursor:pointer}
+.avatar canvas{display:block; width:160px; height:180px}
+.avatar:not(.jump) canvas{animation:idle 1.6s steps(2) infinite}
+@keyframes idle{50%{transform:translateY(-4px)}}
+.avatar.jump canvas{animation:jump .5s steps(5)}
+@keyframes jump{40%{transform:translateY(-40px)}}
+.bubble{position:absolute; top:16px; left:16px; right:16px; padding:10px 12px; background:var(--card); color:var(--fg);
+  border:3px solid var(--line); font:500 15px/1.4 var(--f-body); z-index:2}
+.bubble::after{content:""; position:absolute; left:50%; bottom:-12px; width:12px; height:12px; background:var(--card);
+  border-right:3px solid var(--line); border-bottom:3px solid var(--line); transform:translateX(-50%) rotate(45deg)}
+.sheet{margin:0; padding:20px 22px 6px; display:grid; gap:2px}
+.sheet div{display:grid; grid-template-columns:96px 1fr; gap:12px; align-items:baseline; padding:6px 0; border-bottom:2px dotted var(--band-5)}
+.sheet dt{font:400 20px/1 var(--f-hud); color:var(--muted)}
+.sheet dd{margin:0; font-weight:600}
+.status{display:inline-flex; align-items:center; gap:8px}
+.status::before{content:""; width:10px; height:10px; background:var(--green); animation:blink 1.4s steps(1) infinite}
+.bars{display:grid; gap:10px; padding:14px 22px 22px}
+.bar{display:grid; grid-template-columns:96px 1fr 52px; gap:12px; align-items:center; font:400 20px/1 var(--f-hud)}
+.bar .track{height:16px; border:2px solid var(--line); background:var(--bg)}
+.bar .fill{height:100%; background:repeating-linear-gradient(90deg, var(--f) 0 10px, transparent 10px 13px)}
+.bar span:last-child{text-align:right; color:var(--muted)}
+
+.hero h1{text-shadow:none; font:400 clamp(22px,3.6vw,40px)/1.35 var(--f-display); margin:14px 0 12px; text-wrap:balance}
+.role{font:400 clamp(12px,1.5vw,16px)/1.4 var(--f-display); color:var(--primary); margin:0 0 28px; text-transform:uppercase}
+.dialogue{position:relative; padding:28px 22px 22px; margin-bottom:32px; min-height:132px}
+.dialogue .speaker{position:absolute; top:-15px; left:18px; padding:6px 10px; font:400 10px/1 var(--f-display);
+  background:var(--coin); color:var(--band-ink); border:3px solid var(--line)}
+.dialogue p{margin:0; font-size:18px; line-height:1.55; max-width:52ch}
+.next{position:absolute; right:10px; bottom:6px; width:44px; height:44px; padding:0; border:0; background:none; color:var(--primary);
+  font:400 14px/1 var(--f-display); cursor:pointer; animation:nudge 1s steps(2) infinite}
+@keyframes nudge{50%{transform:translateY(3px)}}
+.bot{position:fixed; right:max(16px, env(safe-area-inset-right, 0px)); bottom:max(16px, env(safe-area-inset-bottom, 0px)); z-index:55;
+  display:grid; justify-items:end; gap:12px; pointer-events:none}
+.bot>*{pointer-events:auto}
+.bot-fab{width:76px; height:80px; padding:6px; background:var(--coin); border:3px solid var(--line); box-shadow:5px 5px 0 var(--shadow);
+  cursor:pointer; transition:transform .12s steps(2), box-shadow .12s steps(2)}
+.bot-fab .luffy-mark{display:block; width:100%; height:100%; object-fit:contain; image-rendering:pixelated}
+.bot-fab:not(:hover) .luffy-mark{animation:idle 1.6s steps(2) infinite}
+.bot-fab:hover{transform:translate(-2px,-2px) rotate(-5deg); box-shadow:7px 7px 0 var(--shadow)}
+.bot-fab:active{transform:translate(5px,5px); box-shadow:0 0 0 var(--shadow)}
+.bot-tip{position:relative; max-width:230px; padding:8px 12px; background:var(--card); color:var(--fg); border:3px solid var(--line); font:400 20px/1.1 var(--f-hud)}
+.bot-tip::after{content:""; position:absolute; right:28px; bottom:-11px; width:12px; height:12px; background:var(--card);
+  border-right:3px solid var(--line); border-bottom:3px solid var(--line); transform:rotate(45deg)}
+.bot-panel{width:min(360px, calc(100vw - 32px)); height:min(500px, calc(100vh - 150px)); height:min(500px, calc(100svh - 150px));
+  display:grid; grid-template-rows:auto 1fr auto auto auto; overflow:hidden}
+.bot-head{display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--coin); color:var(--band-ink); border-bottom:3px solid var(--line)}
+.bot-head .luffy-mark{flex:none; width:42px; height:42px; image-rendering:pixelated}
+.bot-head div{flex:1; min-width:0; display:grid; gap:4px}
+.bot-head b{font:400 11px/1 var(--f-display)}
+.bot-head span{font:400 18px/1 var(--f-hud)}
+.bot-head .toggle{background:var(--card); color:var(--fg)}
+.bot-log{overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; background:var(--bg)}
+.msg{max-width:85%; padding:8px 12px; border:2px solid var(--line); font:500 15px/1.45 var(--f-body); overflow-wrap:anywhere}
+.msg.ai{align-self:flex-start; background:var(--card)}
+.msg.me{align-self:flex-end; background:var(--primary); color:var(--primary-fg)}
+.msg.wait::after{content:"..."; animation:blink 1s steps(1) infinite}
+.bot-chips{display:flex; flex-wrap:wrap; gap:6px; padding:10px 12px 0}
+.bot-chips button{min-height:36px; padding:6px 10px; font:400 18px/1 var(--f-hud); background:var(--bg); color:var(--fg); border:2px solid var(--line); cursor:pointer}
+.bot-chips button:hover{background:var(--coin); color:var(--band-ink)}
+.bot-form{display:flex; gap:8px; padding:10px 12px}
+.bot-form input{flex:1; min-width:0; min-height:44px; padding:8px 10px}
+.bot-form .btn{min-height:44px; padding:8px 12px; box-shadow:3px 3px 0 var(--shadow)}
+.bot-note{margin:0; padding:0 12px 10px; font:400 16px/1.1 var(--f-hud); color:var(--muted)}
+.ask{display:flex; gap:10px; margin:-14px 0 8px; padding:0}
+.ask input{flex:1; min-width:0; min-height:48px; padding:10px 14px; font:500 16px/1.3 var(--f-body); color:var(--fg);
+  background:var(--card); border:3px solid var(--line); box-shadow:5px 5px 0 var(--shadow)}
+.ask-note{margin:0 0 28px; font:400 18px/1.2 var(--f-hud); color:var(--muted)}
+.ctas{display:flex; flex-wrap:wrap; gap:16px}
+.hint{margin:24px 0 0; font:400 20px/1.2 var(--f-hud); color:var(--muted)}
+.hint b{color:var(--coin-dark); font-weight:400}
+
+/* ---------- inventory ---------- */
+.inv{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px}
+.slot{display:grid; align-content:start; gap:14px; padding:22px; transition:transform .12s steps(2), box-shadow .12s steps(2)}
+.slot:hover{transform:translate(-3px,-3px); box-shadow:9px 9px 0 var(--shadow)}
+.slot.wide{grid-column:span 2}
+.slot header{display:flex; align-items:center; gap:14px}
+.slot canvas{width:40px; height:40px; flex:none}
+.slot h3{margin:0; font:400 12px/1.5 var(--f-display)}
+.slot p{margin:0; color:var(--muted); font-size:15px}
+.r-legendary{background:var(--band-4)} .r-epic{background:var(--band-2)} .r-rare{background:var(--band-1)} .r-common{background:var(--band-5)}
+
+/* ---------- quest log ---------- */
+.quests{list-style:none; margin:0; padding:0 0 0 40px; display:grid; gap:40px; position:relative}
+.quests::before{content:""; position:absolute; left:11px; top:8px; bottom:8px; width:4px;
+  background:repeating-linear-gradient(var(--line) 0 8px, transparent 8px 16px)}
+.quest{position:relative; padding:24px 26px}
+.quest::before{content:""; position:absolute; left:-40px; top:28px; width:26px; height:26px; background:var(--coin); border:3px solid var(--line)}
+.quest.done::before{background:var(--green)}
+.quest.train::before{background:var(--band-1)}
+.q-top{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-bottom:10px}
+.q-when{font:400 22px/1 var(--f-hud); color:var(--muted); margin-left:auto}
+.quest .org + .q-top{margin-top:20px}
+.quest h3{margin:0 0 4px; font:400 clamp(12px,1.6vw,15px)/1.6 var(--f-display)}
+.quest .org{margin:0 0 14px; font-weight:600; color:var(--primary)}
+.q-note{margin:-6px 0 14px; color:var(--muted); font-style:italic}
+.objectives{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.objectives li{display:grid; grid-template-columns:22px 1fr; gap:10px}
+.objectives li::before{content:""; width:14px; height:14px; margin-top:6px; border:2px solid var(--line); background:var(--green);
+  box-shadow:inset 0 0 0 2px var(--card)}
+.crit{display:inline-block; margin-top:14px; padding:8px 12px; font:400 10px/1.4 var(--f-display); background:var(--pink); color:#fff; border:3px solid var(--line)}
+
+/* ---------- game library (projects) ---------- */
+.carts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px}
+.cart{display:grid; grid-template-rows:auto 1fr}
+.cart-top{display:flex; justify-content:space-between; align-items:center; padding:12px 18px; background:var(--band);
+  color:var(--band-ink); border-bottom:3px solid var(--line); font:400 10px/1 var(--f-display); letter-spacing:.06em}
+.cart-body{display:grid; align-content:start; gap:18px; padding:24px 24px 0; min-width:0}
+.cart h3{margin:0; font:400 clamp(13px,1.6vw,16px)/1.5 var(--f-display)}
+.cart-body > p{margin:0; color:var(--muted)}
+.loot{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:12px}
+.cart-links{display:flex; flex-wrap:wrap; gap:12px; margin:0}
+.cart-links .btn{min-height:44px; padding:10px 14px; font-size:10px; box-shadow:4px 4px 0 var(--shadow)}
+.loot li{display:grid; padding:10px 14px; border:2px solid var(--line); background:var(--bg); min-width:120px}
+.loot b{font:400 15px/1.3 var(--f-display); color:var(--primary)}
+.loot span{font:400 19px/1.1 var(--f-hud); color:var(--muted)}
+details{border-top:3px dotted var(--band-5); padding-top:12px}
+summary{display:inline-flex; align-items:center; min-height:44px; cursor:pointer; list-style:none; font:400 10px/1 var(--f-display); text-transform:uppercase; color:var(--primary)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"\25B6"; margin-right:10px; transition:transform .12s steps(2)}
+details[open] summary::before{transform:rotate(90deg)}
+details ul{margin:6px 0 4px; padding-left:20px; display:grid; gap:8px}
+.case-study{margin:10px 0 18px; padding:clamp(16px,3vw,30px); background:var(--card); border:2px solid var(--line); color:var(--fg); display:grid; gap:24px}
+.case-study section{min-width:0}
+.case-shot{margin:0; border:2px solid var(--line); background:var(--bg)}
+.case-shot img{display:block; width:100%; height:auto; aspect-ratio:8/5}
+.case-study h4{display:flex; align-items:center; gap:12px; margin:0 0 10px; color:var(--primary); font:400 10px/1 var(--f-display); letter-spacing:.12em; text-transform:uppercase}
+.case-study h4::after{content:""; height:1px; flex:1; background:var(--line)}
+.case-study p{max-width:75ch; margin:0; line-height:1.7}
+.case-study ul{margin:0; padding-left:20px; display:grid; gap:8px; line-height:1.65}
+.case-study strong{color:var(--fg)}
+.case-architecture{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0; padding:14px; list-style:none; background:var(--bg); border:1px solid var(--line)}
+.case-architecture li{padding:9px 12px; border:1px solid var(--line); color:var(--fg); font:400 10px/1.4 var(--f-display)}
+.case-architecture li:not(:last-child)::after{content:"→"; margin-left:16px; color:var(--primary)}
+.case-caption{margin-top:10px!important; color:var(--muted); font:400 9px/1.5 var(--f-display)!important; letter-spacing:.1em; text-transform:uppercase}
+.ridges{height:22px; margin-top:22px; border-top:3px solid var(--line);
+  background:repeating-linear-gradient(90deg, var(--band-5) 0 6px, var(--card) 6px 14px)}
+
+/* ---------- achievements ---------- */
+.achs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px}
+.ach{display:grid; grid-template-columns:48px 1fr; gap:16px; align-items:start; padding:20px}
+.ach canvas{width:48px; height:48px; color:var(--coin-dark)}
+.ach h3{margin:0 0 6px; font:400 11px/1.6 var(--f-display)}
+.ach p{margin:0; font-size:15px; color:var(--muted)}
+.ach .kind{display:block; margin-bottom:6px; font:400 18px/1 var(--f-hud); color:var(--primary); text-transform:uppercase}
+.ach.locked{background:var(--bg); border-style:dashed; box-shadow:none}
+.ach.locked canvas{color:var(--muted)}
+.ach.locked h3{filter:blur(5px); user-select:none}
+.ach.unlocked{animation:shine .6s steps(3) 2}
+@keyframes shine{50%{background:var(--band-4)}}
+
+/* ---------- contact ---------- */
+.contact-grid{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:40px; align-items:start}
+.reach{display:grid; gap:20px}
+.reach p{margin:0}
+.mail{display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:16px; min-width:0}
+.mail code{font:400 22px/1.2 var(--f-hud); user-select:all; overflow-wrap:anywhere; min-width:0; flex:1 1 220px}
+.links{display:flex; flex-wrap:wrap; gap:14px}
+form{display:grid; gap:18px; padding:28px}
+label{display:grid; gap:8px; font:400 10px/1 var(--f-display); text-transform:uppercase}
+input,textarea{width:100%; padding:12px 14px; font:400 16px/1.5 var(--f-body); color:var(--fg); background:var(--bg); border:3px solid var(--line); border-radius:0}
+input:focus,textarea:focus{outline:none; box-shadow:4px 4px 0 var(--primary)}
+textarea{min-height:140px; resize:vertical}
+.form-status{margin:0; min-height:1.6em; font-size:15px; color:var(--green)}
+.form-status.err{color:var(--pink); font-weight:600}
+.btn:disabled{opacity:.6; cursor:progress}
+
+a.toggle{display:inline-flex; align-items:center; text-decoration:none}
+
+/* ---------- story: "Jaya vs Everything" (one deliberate world in both themes) ---------- */
+.story-gate{padding-block:72px; background:#0a0d14; color:#f3efe6}
+.story-gate .wrap{display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,260px); align-items:center; gap:clamp(24px,5vw,64px)}
+.story-gate-copy{display:grid; justify-items:start; gap:18px; min-width:0}
+.story-gate-portrait{display:block; width:100%; max-width:240px; aspect-ratio:1; justify-self:center; image-rendering:pixelated}
+.story-gate .eyebrow{color:#f6c22e}
+.story-gate h2{font:400 clamp(30px,6vw,72px)/1.02 var(--f-poster); text-transform:uppercase; text-shadow:none}
+.story-gate :focus-visible{outline-color:#f6c22e}
+#story{--st-bg:#0a0d14; --st-ink:#f3efe6; --st-gold:#f6c22e; position:relative; background:var(--st-bg); color:var(--st-ink)}
+.st-stage{display:none}
+#story.play{height:915vh; height:915svh}
+#story.play .st-stage{display:block; position:sticky; top:var(--hud,0px); height:calc(100vh - var(--hud,0px)); height:calc(100svh - var(--hud,0px)); overflow:hidden}
+#stCanvas{display:block; width:100%; height:100%; max-width:none; image-rendering:auto}
+.st-bar span{padding:4px 8px; background:var(--st-bg)}
+.st-bar{position:absolute; inset:0 0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px var(--gutter);
+  font:400 22px/1 var(--f-hud); letter-spacing:.04em}
+.st-skip{display:inline-flex; align-items:center; min-height:44px; padding:0 14px; background:var(--st-bg); color:var(--st-ink); border:2px solid var(--st-ink); text-decoration:none}
+.st-skip:hover{background:var(--st-ink); color:var(--st-bg)}
+#story :focus-visible{outline-color:var(--st-gold)}
+.st-cap{position:absolute; left:var(--gutter); right:var(--gutter); bottom:max(24px,5vh); display:grid; gap:8px; opacity:0; pointer-events:none; transition:opacity .2s steps(3)}
+.st-cap.on{opacity:1}
+.st-cap small,.st-when{font:400 26px/1 var(--f-hud); color:var(--st-gold); letter-spacing:.04em}
+.st-cap p,.st-line{margin:0; font:400 clamp(22px,min(3.6vw,6.5vh),52px)/1.08 var(--f-poster); text-transform:uppercase; text-wrap:balance}
+.st-final{position:absolute; left:var(--gutter); right:var(--gutter); bottom:max(20px,4vh); display:grid; justify-items:start; gap:clamp(8px,2vh,18px)}
+.st-email{font:400 clamp(20px,min(6.4vw,11vh),110px)/1.05 var(--f-poster); color:var(--st-gold); text-decoration:none; overflow-wrap:anywhere}
+.st-email:hover{text-decoration:underline; text-decoration-thickness:4px}
+.st-final p{margin:0; font:400 clamp(20px,min(2.8vw,5vh),40px)/1.1 var(--f-poster); text-transform:uppercase}
+.st-final-btns{display:flex; flex-wrap:wrap; gap:14px}
+.st-final .btn.coin{color:var(--band-ink)}
+.st-board{padding:64px var(--gutter)}
+.st-board h2{text-shadow:none; margin:0 0 40px; font:400 clamp(44px,11vw,140px)/1 var(--f-poster); text-transform:uppercase}
+.st-board ol{list-style:none; margin:0; padding:0; display:grid; gap:40px; max-width:1120px}
+.st-board li{display:grid; gap:10px; min-width:0}
+.st-board canvas{display:block; width:100%; max-width:640px; height:auto; image-rendering:auto; border:3px solid var(--st-ink)}
+#story.play .st-board{position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip:rect(0 0 0 0)}
+
+/* ---------- bonus stage ---------- */
+.arcade{max-width:960px; margin:0 auto}
+#game{display:block; width:100%; height:auto; aspect-ratio:8/3; cursor:pointer; touch-action:manipulation; border-bottom:3px solid var(--line)}
+.arcade-foot{display:flex; flex-wrap:wrap; gap:14px 32px; align-items:center; justify-content:space-between; padding:16px 20px}
+.arcade-foot p{margin:0; font:400 20px/1.4 var(--f-hud); color:var(--muted)}
+.arcade-foot kbd{color:var(--fg)}
+.got{display:flex; flex-wrap:wrap; gap:10px; align-items:center; min-width:0}
+.got > span{font:400 20px/1 var(--f-hud); color:var(--muted)}
+.got .chips li{font-size:18px; background:var(--band-1); color:var(--band-ink)}
+
+/* ---------- footer ---------- */
+footer{background:var(--footer); color:var(--footer-fg); padding-block:56px; text-align:center}
+footer .wrap{display:grid; gap:16px; justify-items:center}
+footer .end{font:400 clamp(14px,2.4vw,22px)/1.4 var(--f-display); color:var(--coin)}
+footer p{margin:0; font:400 22px/1.3 var(--f-hud); opacity:.85}
+kbd{font:inherit; padding:0 6px; border:2px solid currentColor}
+
+/* ---------- overlays ---------- */
+#toasts{position:fixed; top:88px; right:max(16px, env(safe-area-inset-right, 0px)); z-index:60; display:grid; gap:12px; width:min(340px, calc(100vw - 32px))}
+.toast{padding:14px 16px; background:var(--card); color:var(--fg); border:3px solid var(--line); box-shadow:5px 5px 0 var(--shadow);
+  font-size:15px; animation:slide .25s steps(3)}
+.toast b{display:block; margin-bottom:4px; font:400 10px/1.5 var(--f-display); color:var(--primary)}
+@keyframes slide{from{transform:translateX(30px); opacity:0}}
+#rain{position:fixed; inset:0; z-index:70; pointer-events:none; width:100vw; height:100vh}
+dialog{width:min(720px, calc(100vw - 32px)); max-height:calc(100vh - 48px); padding:0; color:var(--fg); background:var(--card);
+  border:3px solid var(--line); box-shadow:8px 8px 0 var(--shadow)}
+dialog::backdrop{background:rgb(10 15 22 / .6)}
+.dlg-head{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 20px; background:var(--coin); color:var(--band-ink); border-bottom:3px solid var(--line)}
+.dlg-head h2{font-size:13px; text-shadow:none}
+.dlg-head .toggle{background:var(--card); color:var(--fg)}
+.tldr{margin:0; padding:8px 24px 4px}
+.tldr div{display:grid; grid-template-columns:120px 1fr; gap:16px; padding:14px 0; border-bottom:2px dotted var(--band-5)}
+.tldr dt{font:400 20px/1.2 var(--f-hud); color:var(--muted); text-transform:uppercase}
+.tldr dd{margin:0}
+.dlg-foot{display:flex; flex-wrap:wrap; gap:14px; padding:20px 24px 24px}
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
+  .hero-grid,.contact-grid{grid-template-columns:minmax(0,1fr)}
+  .hero-grid{gap:40px}
+  .inv{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .achs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .hud .wrap{flex-wrap:wrap; gap:8px 12px; padding-block:10px}
+  .nav{order:3; width:100%; margin:0; overflow-x:auto}
+  .hud-tools{margin-left:auto}
+  html{scroll-padding-top:128px}
+  #toasts{top:136px}
+}
+@media (max-width:640px){
+  section{padding-block:64px}
+  .carts,.achs,.inv{grid-template-columns:minmax(0,1fr)}
+  .slot.wide{grid-column:auto}
+  .tldr div{grid-template-columns:1fr; gap:4px}
+  .q-when{margin-left:0; width:100%}
+  .coins .goal{display:none}
+  .brand span{display:none}
+  .story-gate .wrap{grid-template-columns:minmax(0,1fr); justify-items:start}
+  .story-gate-portrait{width:min(220px,70vw); justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important; transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="hud">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Back to top"><i>&lt;&gt;</i><span>JHR</span></a>
+    <ul class="nav">
+      <li><a href="#inventory">Skills</a></li>
+      <li><a href="#quests">Experience</a></li>
+      <li><a href="#games">Projects</a></li>
+      <li><a href="#trophies">Awards</a></li>
+      <li><a href="#play">Play</a></li>
+      <li><a href="#storyGate" id="navStory">Story</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="hud-tools">
+      <button class="toggle" id="sfx" aria-pressed="false" title="Sound effects">SFX</button>
+      <button class="toggle" id="theme" aria-label="Switch day or night theme">NIGHT</button>
+      <div class="coins" id="coins" title="Coins come from playing Ship It! Collect 100 to unlock a secret achievement">
+        <span class="c" aria-hidden="true"></span><span id="coinCount">0</span><span class="goal">/100</span>
+        <span class="sr">coins collected</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<!-- ===== WORLD 1-1 : CHARACTER ===== -->
+<div class="hero" id="about">
+  <div class="wrap hero-grid">
+    <div class="char box">
+      <div class="stage">
+        <canvas class="cloud c1" data-sprite="cloud" aria-hidden="true"></canvas>
+        <canvas class="cloud c2" data-sprite="cloud" aria-hidden="true"></canvas>
+        <div class="bubble" id="bubble" role="status" hidden></div>
+        <button class="avatar" id="avatar" aria-label="Poke Jaya's pixel avatar"><canvas id="heroSprite" data-sprite="hero"></canvas></button>
+        <div class="ground"></div>
+      </div>
+      <dl class="sheet">
+        <div><dt>Class</dt><dd>Software Engineer</dd></div>
+        <div><dt>Guild</dt><dd>TaskWin India Private Limited</dd></div>
+        <div><dt>Spawn</dt><dd>Guntur, India (open to relocation)</dd></div>
+        <div><dt>Status</dt><dd class="status">Open to new quests</dd></div>
+      </dl>
+      <div class="bars" aria-hidden="true">
+        <div class="bar"><span>Curiosity</span><div class="track"><div class="fill" style="width:100%;--f:var(--primary)"></div></div><span>MAX</span></div>
+        <div class="bar"><span>Coffee</span><div class="track"><div class="fill" style="width:68%;--f:var(--coin-dark)"></div></div><span>68%</span></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="eyebrow">Player 1 &middot; Ready</p>
+      <h1>JAYA HAREESWAR<br>REDDY GUDISA</h1>
+      <p class="role">Software Engineer | Applied AI &amp; Machine Learning | Python Backend</p>
+      <div class="dialogue box">
+        <span class="speaker" id="dlgWho">JAYA</span>
+        <p id="dlgText" aria-hidden="true">Hey there, traveler! I'm Jaya, a Junior Software Developer at TaskWin.</p>
+        <p class="sr" id="dlgLive" aria-live="polite">Hey there, traveler! I'm Jaya, a Junior Software Developer at TaskWin.</p>
+        <button class="next" id="dlgNext" aria-label="Next line of dialogue">&#9660;</button>
+      </div>
+      <form class="ask" id="askForm" hidden>
+        <label class="sr" for="askInput">Ask the AI sidekick a question about Jaya</label>
+        <input id="askInput" maxlength="300" autocomplete="off" required placeholder="Ask anything about Jaya...">
+        <button class="btn primary" type="submit">Ask</button>
+      </form>
+      <p class="ask-note" id="askNote" hidden>An AI answers from Jaya's resume. It can get things wrong.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#play" id="playLink">&#9654; Play the game</a>
+        <button class="btn coin" id="openTldr">10-sec summary</button>
+        <a class="btn" href="resume.pdf" download="Jaya_Hareeswar_Reddy_Gudisa_Resume.pdf">Resume PDF</a>
+      </div>
+      <p class="hint">Win <b>100 coins</b> in Ship It! to unlock a secret achievement.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WORLD 1-2 : INVENTORY ===== -->
+<section id="inventory">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">World 1-2 &middot; Inventory</p>
+      <h2>EQUIPPED SKILLS</h2>
+      <p>Everything in the bag, sorted by how often I reach for it.</p>
+    </div>
+    <div class="inv">
+      <article class="slot box wide">
+        <header><canvas data-sprite="spark" style="color:var(--coin-dark)" aria-hidden="true"></canvas><h3>Generative AI</h3></header>
+        <span class="tag r-legendary">LEGENDARY</span>
+        <p>The main weapon. Used daily to ship LLM features, agents and tool-calling workflows that hold up in production.</p>
+        <ul class="chips"><li>LLMs</li><li>OpenAI</li><li>RAG</li><li>AI Agents</li><li>Function Calling</li><li>Prompt Engineering</li><li>Structured Outputs</li><li>Fine-Tuning</li><li>LoRA</li><li>QLoRA</li></ul>
+      </article>
+      <article class="slot box">
+        <header><canvas data-sprite="db" style="color:var(--green)" aria-hidden="true"></canvas><h3>Information Retrieval</h3></header>
+        <span class="tag r-epic">EPIC</span>
+        <ul class="chips"><li>Embeddings</li><li>Vector Search</li><li>BM25</li><li>Hybrid Search</li><li>Document Chunking</li><li>MRR</li><li>nDCG</li></ul>
+      </article>
+      <article class="slot box">
+        <header><canvas data-sprite="chip" style="color:var(--pink)" aria-hidden="true"></canvas><h3>Machine Learning</h3></header>
+        <span class="tag r-epic">EPIC</span>
+        <p>Supervised learning, classification, regression, deep learning, neural networks, CNNs (VGG16), NLP, named entity recognition (NER) and model evaluation.</p>
+        <ul class="chips"><li>PyTorch</li><li>TensorFlow</li><li>Keras</li><li>scikit-learn</li><li>spaCy</li><li>NumPy</li><li>Pandas</li><li>Hugging Face Transformers</li><li>PEFT</li></ul>
+      </article>
+      <article class="slot box">
+        <header><canvas data-sprite="code" style="color:var(--primary)" aria-hidden="true"></canvas><h3>Backend &amp; Databases</h3></header>
+        <span class="tag r-rare">RARE</span>
+        <ul class="chips"><li>FastAPI</li><li>REST APIs</li><li>PostgreSQL</li><li>MySQL</li><li>MongoDB</li><li>Redis</li><li>SQLite</li></ul>
+      </article>
+      <article class="slot box">
+        <header><canvas data-sprite="bars" style="color:var(--primary)" aria-hidden="true"></canvas><h3>Data Engineering</h3></header>
+        <span class="tag r-rare">RARE</span>
+        <ul class="chips"><li>Apache Kafka</li><li>Debezium</li><li>Change Data Capture (CDC)</li><li>Event-Driven Architecture</li><li>Apache Airflow DAGs</li></ul>
+      </article>
+      <article class="slot box wide">
+        <header><canvas data-sprite="hammer" style="color:var(--muted)" aria-hidden="true"></canvas><h3>Programming, DevOps &amp; Tools</h3></header>
+        <span class="tag r-common">TRUSTY</span>
+        <p>The crafting bench. Languages, containers, and the everyday kit for testing and shipping.</p>
+        <ul class="chips"><li>Python</li><li>SQL</li><li>JavaScript</li><li>TypeScript</li><li>React</li><li>Java</li><li>C++</li><li>Docker</li><li>Docker Compose</li><li>Kubernetes</li><li>Git</li><li>GitHub Actions</li><li>Postman</li><li>Selenium</li><li>Gradio</li><li>Hugging Face Spaces</li><li>Render</li><li>VS Code</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WORLD 1-3 : QUEST LOG ===== -->
+<section id="quests">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">World 1-3 &middot; Quest log</p>
+      <h2>EXPERIENCE</h2>
+      <p>Newest first. Yellow means in progress, green means cleared, blue means training grounds.</p>
+    </div>
+    <ol class="quests">
+      <li class="quest box">
+        <div class="q-top"><span class="tag r-legendary">MAIN QUEST &middot; FULL-TIME</span><span class="q-when">Oct 2026 &ndash; Present</span></div>
+        <h3>Junior Software Developer</h3>
+        <p class="org">TaskWin India Private Limited</p>
+        <div class="q-top"><span class="tag r-rare">PREVIOUS ROLE &middot; CLEARED</span><span class="q-when">Apr 2026 &ndash; Oct 2026</span></div>
+        <h3>AI Engineer</h3>
+        <p class="org">TaskWin GmbH, Germany</p>
+        <p class="q-note">Transitioned to TaskWin&rsquo;s newly established Indian entity with continued engineering responsibilities.</p>
+        <ul class="objectives">
+          <li>Develop Python and FastAPI backend services with request validation, exception handling, retry mechanisms and external REST API integrations.</li>
+          <li>Built RAG pipelines using document chunking, embeddings and vector search for contextual retrieval of internal documents.</li>
+          <li>Implemented LLM tool-calling workflows enabling AI applications to interact with external APIs and services.</li>
+          <li>Monitor LLM latency and token consumption, investigate application failures and resolve frontend&ndash;backend integration issues.</li>
+        </ul>
+      </li>
+      <li class="quest box done">
+        <div class="q-top"><span class="tag r-rare">SIDE QUEST &middot; CLEARED</span><span class="q-when">Jan &ndash; May 2025</span></div>
+        <h3>Brain Tumor Detection Research</h3>
+        <p class="org">CNN&ndash;VGG16 hybrid &middot; Python, TensorFlow, Pandas, Scikit-learn</p>
+        <ul class="objectives">
+          <li>Built a hybrid CNN&ndash;VGG16 model that classifies brain MRI images across 8 classes.</li>
+          <li>Prepared the image datasets with Pandas and implemented the training workflow in TensorFlow.</li>
+          <li>Evaluated with accuracy, precision, recall, F1-score and a confusion matrix per class.</li>
+        </ul>
+        <span class="crit">CRITICAL HIT: 99% ACCURACY</span>
+      </li>
+      <li class="quest box train">
+        <div class="q-top"><span class="tag r-common">TRAINING GROUNDS</span><span class="q-when">2022 &ndash; 2026</span></div>
+        <h3>B.Tech, Computer Science &amp; Engineering</h3>
+        <p class="org">SRM University&ndash;AP &middot; CGPA 8.1 / 10</p>
+        <ul class="chips"><li>Machine Learning</li><li>Deep Learning</li><li>Probability &amp; Statistics</li><li>Linear Algebra</li></ul>
+      </li>
+      <li class="quest box train">
+        <div class="q-top"><span class="tag r-common">TUTORIAL LEVEL</span><span class="q-when">2020 &ndash; 2022</span></div>
+        <h3>Intermediate, MPC</h3>
+        <p class="org">ARKA Junior College &middot; 91%</p>
+      </li>
+      <li class="quest box train">
+        <div class="q-top"><span class="tag r-common">FIRST LEVEL</span><span class="q-when">2020</span></div>
+        <h3>10th Class</h3>
+        <p class="org">KKR Gowtham, Guntur &middot; 100%</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== WORLD 1-4 : GAME LIBRARY ===== -->
+<section id="games">
+  <div class="wrap">
+    <div class="sec-head">
+  <p class="eyebrow">World 1-6 &middot; Game library</p>
+      <h2>PROJECTS</h2>
+      <p>Twelve cartridges. Open any one for the build notes.</p>
+    </div>
+    <div class="carts">
+      <article class="cart box" style="--band:var(--band-1)">
+        <div class="cart-top"><span>LLMOPS &middot; AI AGENTS</span></div>
+        <div class="cart-body">
+          <h3>tokenguard</h3>
+          <p>An OpenAI-compatible gateway that caps what an AI agent can spend, stops it when it loops, and trims bloated context before every call.</p>
+          <ul class="loot"><li><b>84%</b><span>fewer tokens*</span></li><li><b>3/3</b><span>loops stopped</span></li></ul>
+          <ul class="chips"><li>Python</li><li>FastAPI</li><li>PostgreSQL</li><li>Docker</li><li>OpenAI API</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>AI agents get work done by calling a language model over and over until a task is finished, and every call costs money. tokenguard sits between the agent and the model like a fuse box: it counts what each task spends, cuts it off when it loops or goes over budget, and shrinks oversized inputs before they are sent.</p></section>
+            <section><h4>Problem</h4><p>An agent can get stuck. It calls the same tool with the same arguments, flips between two actions, or retries into the same error, and nothing stops it. Meanwhile a single 100&nbsp;KB log output gets resent with every later step. The cost only shows up on the invoice.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Drop-in:</strong> the agent changes one setting, its <code>base_url</code>, so its calls go to tokenguard instead of straight to the provider. Each task gets a <code>run_id</code> so all its calls are counted together. Streaming and normal calls both pass through, with token usage taken from the provider's reply.</li>
+              <li><strong>Budgets:</strong> before every call it checks the task's step, token and dollar limits. Over a limit, the agent gets a clear error naming which one. Past 75% of the budget, the task is switched to a cheaper model.</li>
+              <li><strong>Loop detection:</strong> every tool call is fingerprinted from its name and arguments, and every error from its text with numbers, ids and paths masked, so two copies of the same failure match. The same call repeating, two calls alternating, or the same error coming back trips a circuit breaker that stops the task.</li>
+              <li><strong>Trimming:</strong> huge logs keep their first and last lines plus every error line; JSON is compacted but stays valid; old history is dropped without separating a tool call from its result.</li>
+              <li><strong>Many workers at once:</strong> each task's counters are locked while they are updated (a SQLite write lock or a PostgreSQL row lock), so two workers can't both slip past the same limit.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Agent / OpenAI SDK</li><li>Budget + loop + trim guardrails</li><li>Model router</li><li>Upstream LLM</li><li>Trace store + replay CLI</li></ul><p class="case-caption">FastAPI and Pydantic v2. Every step (tokens, cost, latency, guardrail actions) is stored in SQLite or PostgreSQL and can be replayed from the CLI. A mock model lets the tests and benchmark run without an API key.</p></section>
+            <section><h4>Results</h4><p>*In a 7-scenario simulated agent benchmark, where a scripted model behaves the same with guardrails off and on, tokens fell by <strong>84%</strong> and cost per task from <strong>$0.44 to $0.02</strong>. In the repeated tool-call loop scenario alone, tokens fell from <strong>12,975 to 285</strong>. All 3 looping scenarios were stopped within 3&ndash;6 steps, and the normal task was unaffected. In a race test, 4 workers sent 48 requests against a 20-step limit: exactly 20 got through, against 33&ndash;44 without the locking. Gateway overhead is about 1&nbsp;ms per call at the median.</p></section>
+            <section><h4>Limits</h4><p>The benchmark uses a scripted model so the comparison is repeatable; it has not yet been measured against a real model.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/tokenguard" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-2)">
+        <div class="cart-top"><span>RAG &middot; EVALUATION</span></div>
+        <div class="cart-body">
+          <h3>RAG Eval</h3>
+          <p>Measures retrieval quality against labelled questions instead of relying on intuition.</p>
+          <ul class="loot"><li><b>27</b><span>configurations evaluated</span></li><li><b>875</b><span>Python modules</span></li></ul>
+          <ul class="chips"><li>Python</li><li>FastAPI</li><li>NumPy</li><li>RAG Evaluation</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>RAG (retrieval-augmented generation) is how a chatbot answers from your documents: it first searches for the relevant passages, then a model writes the answer from them. If the search picks the wrong passage, the answer can still sound confident. RAG Eval tests the search step on its own, using questions whose correct passage is known, so you can see which setup actually finds it.</p></section>
+            <section><h4>Problem</h4><p>RAG systems are often tuned by trying a few questions and judging the answers by eye. A fluent answer can hide that retrieval missed the useful passage, so changing how documents are split or searched becomes guesswork.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>A test with known answers:</strong> <strong>875 Python standard-library modules</strong> are the documents, and <strong>930 questions</strong> are built from their docstrings, so each question has a known correct source. 27 configurations were scored on a 150-question development split.</li>
+              <li><strong>Four ways to split documents (chunking):</strong> fixed-size windows, recursive splitting, Markdown-aware splitting, and splitting along Python's syntax tree (AST), so each chunk is a whole function or class.</li>
+              <li><strong>Three ways to search:</strong> BM25 (keyword matching), dense (comparing embeddings, which matches meaning rather than exact words), and hybrid (both, merged with reciprocal rank fusion).</li>
+              <li><strong>Scoring:</strong> Recall@k (was the right passage in the top k?), MRR and nDCG (how high was it ranked?), and latency percentiles. Each generated sentence cites a passage, and the citation is checked against it; without an LLM key, answers are extracted straight from the passages.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Documents</li><li>Chunk strategies</li><li>BM25 / dense / hybrid</li><li>Ranked passages</li><li>Cited answer + metrics</li></ul><p class="case-caption">FastAPI serves search, upload, grounded Q&amp;A, and evaluation. Uploaded text is memory-resident, size-limited, and expires.</p></section>
+            <section><h4>Findings</h4><ul>
+              <li><strong>Splitting by code structure won, once the corpus was realistic.</strong> AST chunks with BM25 reached <strong>0.960 top-1</strong> (right passage ranked first), against 0.860 for fixed windows of the same size. On an earlier 93-document corpus AST chunking lost; the result reversed at 875 documents. A benchmark too small to tell setups apart produces confident wrong conclusions.</li>
+              <li><strong>Hybrid search added nothing here.</strong> It cost 0.013 top-1 and roughly four times the latency, because questions built from docstrings share vocabulary with the source, which suits keyword search. This describes this dataset, not every user's documents.</li>
+              <li><strong>Larger chunks hurt dense search badly:</strong> top-1 fell from 0.913 to 0.587 as chunks grew from 512 to 2,000 characters.</li>
+            </ul></section>
+            <section><h4>Engineering lesson</h4><p>One outlier, recorded across an overnight suspension, distorted an early average latency. The harness now reports p50, p95 and maximum latency instead, so a measurement problem is visible rather than hidden in an average. The TF-IDF index is stored sparsely so the full corpus fits in a small deployed container, and CI runs on every push.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://rag-eval-7psf.onrender.com" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/rag-eval" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-6)">
+        <div class="cart-top"><span>LLM &middot; FINE-TUNING</span></div>
+        <div class="cart-body">
+          <h3>NL2SQL</h3>
+          <p>A fine-tuned Qwen2.5-Coder-1.5B that turns an English question plus a table schema into a SQL query.</p>
+          <ul class="loot"><li><b>66.7&rarr;71.5%</b><span>execution accuracy</span></li><li><b>QLoRA</b><span>4-bit fine-tune</span></li></ul>
+          <ul class="chips"><li>Python</li><li>PyTorch</li><li>QLoRA</li><li>PEFT</li><li>Hugging Face</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>You type a question in English, such as "how many orders were placed in March?", together with the table's columns, and get back the SQL query that answers it. I took a small open model, Qwen2.5-Coder-1.5B, trained it further for this one job, and measured whether it actually got better.</p></section>
+            <section><h4>Problem</h4><p>Small general-purpose models produce unreliable SQL from plain-English questions unless they are adapted to the task.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Data:</strong> GretelAI's synthetic Text-to-SQL dataset. Each training example is an instruction, the table schema and a question, with the correct SQL as the answer to learn.</li>
+              <li><strong>Fine-tune with QLoRA:</strong> the base model is loaded in compressed 4-bit form and kept frozen, and only small add-on layers (LoRA adapters) are trained. That is what made it fit on a single free T4 GPU, using Unsloth and TRL's SFTTrainer.</li>
+              <li><strong>Evaluate fairly:</strong> the original and fine-tuned models answer the same held-out questions they never saw in training. Exact-match compares the SQL text after normalizing it; execution-match runs both queries on an in-memory SQLite database and compares the rows they return.</li>
+              <li><strong>Ship:</strong> the LoRA adapter is published on the Hugging Face Hub with a model card, and a Gradio demo runs on Hugging Face Spaces.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Schema + question</li><li>Qwen2.5-Coder-1.5B + LoRA</li><li>Generated SQL</li><li>SQLite execution check</li></ul><p class="case-caption">Trained with PEFT/QLoRA; evaluated on a held-out test split with both exact-match and execution metrics.</p></section>
+            <section><h4>Results</h4><p>On 200 held-out examples (165 of them executable), execution accuracy rose from <strong>66.7% to 71.5%</strong> and exact-match from <strong>23.5% to 31.0%</strong> (+7.5 points, about 32% relative), from a single ~30-minute training run. Execution-match is the number that matters more: two queries written differently can return the same correct result, and exact-match would count one of them as wrong.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://huggingface.co/spaces/JayaHareeswarReddy/nl2sql" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/nl2sql" target="_blank" rel="noopener">Code on GitHub &#8599;</a><a class="btn" href="https://huggingface.co/JayaHareeswarReddy/nl2sql-qlora" target="_blank" rel="noopener">Model &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-1)">
+        <div class="cart-top"><span>POSTGRES &middot; CDC PIPELINE</span></div>
+        <div class="cart-body">
+          <h3>ChangeStream</h3>
+          <p>A local-first change-data-capture pipeline: PostgreSQL row changes stream through Debezium and Kafka into a separate read model, with replay-safe processing.</p>
+          <ul class="loot"><li><b>At-least-once</b><span>delivery</span></li><li><b>Idempotent</b><span>replays</span></li><li><b>Dead-letter</b><span>queue</span></li></ul>
+          <ul class="chips"><li>PostgreSQL</li><li>Debezium</li><li>Kafka</li><li>Python</li><li>FastAPI</li><li>Docker</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>When a row changes in a database, other systems such as a dashboard, a search index or a cache often need to know straight away. Change data capture (CDC) reads the database's own change log and turns each committed insert, update or delete into an event. ChangeStream is a working local version of that pipeline, built so a restart or a bad message never loses or double-applies a change.</p></section>
+            <section><h4>Problem</h4><p>Downstream systems need committed database changes in near real time. Polling the source is slow and lossy, and a naive consumer can drop or double-apply events when it restarts.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Capture:</strong> PostgreSQL records every change in its write-ahead log (WAL) before committing it. Debezium reads that log through the built-in <code>pgoutput</code> plugin and publishes each create, update and delete as an event to Kafka.</li>
+              <li><strong>Stream:</strong> Kafka keeps events in order in a durable log, so a consumer can stop, restart and carry on from where it was.</li>
+              <li><strong>Apply:</strong> a Python consumer writes each event into a separate read model. It moves its bookmark in Kafka (the offset) only after the database write succeeds, so a crash means re-reading, never skipping. Each applied event is recorded by topic, partition and offset, so a re-read event is not applied twice.</li>
+              <li><strong>Quarantine:</strong> malformed or unsupported messages go to a dead-letter queue instead of blocking everything behind them. Their offsets are committed but they are never applied, so the gaps in the event log show the dead-letter handling working.</li>
+              <li><strong>Verify:</strong> a pytest suite runs in GitHub Actions CI, and a browser control panel drives inserts, updates, deletes and a deliberately malformed event without a terminal.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>PostgreSQL WAL</li><li>Debezium</li><li>Kafka</li><li>Python consumer</li><li>Read model</li></ul><p class="case-caption">Offsets are committed after the read-model write, and projections are idempotent on topic/partition/offset, so replays are safe.</p></section>
+            <section><h4>Outcome &amp; trade-off</h4><p>At-least-once, replay-safe CDC (every change arrives, possibly more than once, and repeats are ignored), with a browser dashboard for consumer lag, component health, event history and quarantined records. As a single-node local demo it runs one broker and one partition, not a production high-availability setup.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/ChangeStream" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-5)">
+        <div class="cart-top"><span>AI AGENT &middot; CODE</span></div>
+        <div class="cart-body">
+          <h3>Repo Explainer Agent</h3>
+          <p>Load any public GitHub repo and ask questions about its code; a tool-calling agent answers with file:line citations.</p>
+          <ul class="loot"><li><b>Tool-calling</b><span>agent loop</span></li><li><b>Cited</b><span>answers</span></li></ul>
+          <ul class="chips"><li>FastAPI</li><li>Groq</li><li>Embeddings</li><li>Vector search</li><li>GitHub API</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>Paste a link to a public GitHub repository and ask something like "where is login handled?". The agent searches and reads the code itself, then answers with links to the exact files and lines, so you can check every claim.</p></section>
+            <section><h4>Problem</h4><p>Understanding an unfamiliar codebase is slow, and you want answers grounded in the actual code rather than a model's guesses.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Index:</strong> the repo is downloaded as a zip through the GitHub API. Code and text files are cut into 60-line pieces that overlap by 10 lines, so nothing is cut off mid-thought, and each piece is turned into an embedding (a list of numbers capturing its meaning) with Jina embeddings.</li>
+              <li><strong>Agent loop:</strong> basic RAG searches once and answers. Here a Groq-hosted LLM plans, acts and looks at the result, choosing between three tools (<code>search_code</code>, <code>read_file</code>, <code>list_files</code>) and repeating until it has enough to answer.</li>
+              <li><strong>Grounded answers:</strong> every answer cites file:line ranges that link straight to GitHub, and the model is instructed to say "not found" rather than guess.</li>
+              <li><strong>Staying up:</strong> when Groq rate-limits a request (HTTP 429), the app backs off and retries with a smaller request. The real file tree is fed into the overview and diagram prompts, so the generated architecture matches the actual layout.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Repo zip</li><li>Chunk + embed</li><li>Agent loop: search / read / list</li><li>Answer + file:line citations</li></ul><p class="case-caption">Lightweight on purpose: API embeddings and in-memory NumPy cosine search, no PyTorch, so it fits a free Render instance.</p></section>
+            <section><h4>Outcome</h4><p>A live web app that explains any public repository with checkable citations, plus architecture overviews and Mermaid diagrams you can view full screen or download.</p></section>
+            <section><h4>Limits</h4><p>To stay within free-tier memory it indexes one repo at a time and caps large repos at 400 files and 1,500 chunks.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://repo-explainer-agent.onrender.com/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/repo-explainer-agent" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-3)">
+        <div class="cart-top"><span>REAL-TIME &middot; CRDT SYNC</span></div>
+        <div class="cart-body">
+          <h3>Collab Notes</h3>
+          <p>A real-time collaborative notes editor: share a link and write together with live cursors, comments, version history and view-only or private sharing. Edits merge conflict-free, even after working offline.</p>
+          <ul class="loot"><li><b>CRDT</b><span>conflict-free merges</span></li><li><b>Offline</b><span>edits merge on reconnect</span></li><li><b>2-browser</b><span>end-to-end tests</span></li></ul>
+          <ul class="chips"><li>TypeScript</li><li>Next.js</li><li>React</li><li>Yjs</li><li>Hocuspocus</li><li>Tiptap</li><li>WebSockets</li><li>SQLite</li><li>Playwright</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <figure class="case-shot"><img src="img/collab-notes.webp" width="960" height="600" loading="lazy" decoding="async" alt="Collab Notes editor showing a shared note with a to-do list, a table, a code block and two collaborators online"></figure>
+            <section><h4>In plain words</h4><p>A shared notes editor: send a link and several people can type in the same note at the same time, see each other's cursors, comment on a sentence and roll back to an earlier version. If your connection drops you keep writing, and your edits join everyone else's when you are back online.</p></section>
+            <section><h4>Problem</h4><p>When several people edit one document at once, everyone has to see changes immediately, and edits made at the same moment, or while someone was offline, have to merge without overwriting anyone. Access rules also have to hold on the live connection, not only in the interface.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Conflict-free merging (CRDT):</strong> each note is a Yjs document, a data structure that lets every copy accept edits on its own and still end up identical once they sync. It holds the Tiptap/ProseMirror body, a <code>Y.Text</code> title and a <code>Y.Map</code> of comment threads, so concurrent and offline edits merge without locks.</li>
+              <li><strong>One server, one address:</strong> a custom Node.js server sends normal page requests to Next.js and live WebSocket connections on <code>/collab</code> to Hocuspocus, the sync server. Because both see the same login cookie, every live connection is checked in <code>onConnect</code>; view-only users get read-only connections, even with a modified client.</li>
+              <li><strong>Version history:</strong> automatic snapshots every 10 minutes while people edit, plus named versions. A version is previewed in a temporary copy and restored as a normal edit, so the restore itself can be undone.</li>
+              <li><strong>Sharing:</strong> edit, view-only or private link access. When access changes, the server drops live connections to that note and clients reconnect under the new rules. Sign-in is GitHub OAuth with a signed JWT in an httpOnly cookie.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Tiptap editor</li><li>WebSocket /collab</li><li>Hocuspocus + Yjs</li><li>Access check</li><li>SQLite (node:sqlite)</li></ul><p class="case-caption">One Node.js process on one port: Next.js 16 pages, API routes and OAuth beside the Hocuspocus sync server. Ships as one Docker container.</p></section>
+            <section><h4>Outcome</h4><p>A live app with presence avatars, follow mode, comment threads on selected text, slash commands, Markdown export and light and dark themes. Integration tests run real WebSocket clients against the sync server (convergence, persistence across restarts, private and view-only access, forged cookies, versions), and Playwright drives two browsers through co-editing, comments, version restore and sharing.</p></section>
+            <section><h4>Limits</h4><p>The demo runs on Render's free plan, so the first visit can take about 30&nbsp;s to wake and notes reset on redeploy.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://collab-notes-w0qg.onrender.com/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/collab-notes" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-6)">
+        <div class="cart-top"><span>ML EDUCATION &middot; 3D GAME</span></div>
+        <div class="cart-body">
+          <h3>Gradient Isles</h3>
+          <p>A 3D browser game that teaches machine learning through playable levels: drag a regression line, roll a ball down a loss surface, slide a classification threshold.</p>
+          <ul class="loot"><li><b>4</b><span>islands</span></li><li><b>12</b><span>playable levels</span></li><li><b>0</b><span>ML libraries</span></li></ul>
+          <ul class="chips"><li>TypeScript</li><li>React</li><li>three.js</li><li>React Three Fiber</li><li>Zustand</li><li>KaTeX</li><li>Vite</li><li>Vitest</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <figure class="case-shot"><img src="img/gradient-isles.webp" width="960" height="600" loading="lazy" decoding="async" alt="Gradient Isles level Roll downhill: a ball on a 3D loss surface, a learning-rate slider and the live notebook"></figure>
+            <section><h4>In plain words</h4><p>A game for learning machine learning by doing it. You fly between floating islands, and each level asks you to do what a model does: drag a line until it fits the points, roll a ball downhill to find the lowest error, or slide a cut-off and watch right and wrong answers change. The maths updates live as you play.</p></section>
+            <section><h4>Problem</h4><p>Gradient descent, learning rates and precision versus recall are usually taught with static slides and formulas, so beginners memorize them without seeing how the numbers behave.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>One idea per level:</strong> four islands (Basecamp, Data Shore, Regression Valley, Classification Forest) with three levels each. In "Roll downhill", the height of a 3D surface is the model's error, and you pick a learning rate (how big each step is) and step a ball down to the lowest point: that is gradient descent. In "Pick the threshold", a confusion matrix updates as you move the cut-off.</li>
+              <li><strong>Compute what it teaches:</strong> least squares, gradient descent, polynomial fitting, sigmoid, log loss and correlation are written from scratch in TypeScript, with no ML library.</li>
+              <li><strong>Live maths:</strong> a notebook shows KaTeX formulas filled in with your own numbers, and downloads as a multi-page PDF (html2canvas + jsPDF).</li>
+              <li><strong>Saved progress:</strong> a Zustand store with persist keeps stars, results and your place in <code>localStorage</code>. No login, no server.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Hash router</li><li>3D world map (three.js + R3F)</li><li>Level</li><li>From-scratch ML maths</li><li>Live notebook + PDF</li></ul><p class="case-caption">Every screen and big library is its own chunk: the map loads about 340&nbsp;KB gzipped; KaTeX, the notebook and PDF tools load on demand; phones render at lower resolution without post-processing.</p></section>
+            <section><h4>Outcome</h4><p>Live on GitHub Pages, deployed by GitHub Actions only after the Vitest suite passes. The tests check the maths (the closed-form line fit matches gradient descent, log loss is ln&nbsp;2 for a coin-flip model) and the game store. The notebook has 24 pages and 76 exam and interview questions.</p></section>
+            <section><h4>Limits</h4><p>Neural Network City, Vision Isle and Transformer Tower show on the map as locked islands still to come.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://jayahareeswarreddy.github.io/gradient-isles/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/gradient-isles" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-4)">
+        <div class="cart-top"><span>AGENT SKILL &middot; GUARDRAIL</span></div>
+        <div class="cart-body">
+          <h3>only-what-i-asked</h3>
+          <p>An agent skill plus a zero-dependency diff checker that stops Claude Code, Codex, Cursor and OpenClaw from changing what you didn't ask for.</p>
+          <ul class="loot"><li><b>8</b><span>drift patterns checked</span></li><li><b>0</b><span>dependencies</span></li><li><b>3 OS</b><span>CI matrix</span></li></ul>
+          <ul class="chips"><li>Python</li><li>Git internals</li><li>Agent skills</li><li>Claude Code hooks</li><li>GitHub Actions</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>Ask a coding agent to fix one bug and it often changes other things too. This tool makes the agent say up front which files it needs, then checks the real changes afterwards and flags anything that goes beyond the request, so the agent has to undo it or explain it.</p></section>
+            <section><h4>Problem</h4><p>Agents refactor files nobody mentioned, delete explanatory comments, skip the failing test, or leave old code behind a legacy flag. Rules in the prompt alone don't stop it, because the agent grades its own work.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Declare:</strong> before editing, the agent states the task and the files it needs. <code>owia.py start</code> takes a snapshot of every file using git, without touching the user's staged work, stash or branches.</li>
+              <li><strong>Check the real diff:</strong> <code>owia.py check</code> compares that snapshot with the files now, so the user's own uncommitted work is never blamed on the agent. It flags 8 patterns: out-of-scope files, scattered or formatting-only edits, newly failing tests, removed comments, removed definitions, weakened or skipped tests, unrequested new files, and old code kept behind a dead flag.</li>
+              <li><strong>Resolve:</strong> errors are reverted (a safe <code>revert</code> restores a file to how it was at the start), warnings are reverted or justified, and improvement ideas go into a "suggested follow-ups" list instead of the code.</li>
+              <li><strong>Enforce:</strong> the Claude Code plugin adds a reminder at session start and a stop hook that keeps the agent working while the check still reports errors.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Declared scope</li><li>Tree snapshot</li><li>Agent edits</li><li>Snapshot diff</li><li>8 pattern checks</li><li>Revert or justify</li></ul><p class="case-caption">Pure standard-library Python 3.8+ and git. Installs via npx skills add, a Claude Code plugin, or install scripts.</p></section>
+            <section><h4>Outcome</h4><p>CI is green on Linux, macOS and Windows for Python 3.8 and 3.12. Real Claude Code runs showed that agents skip skills on "obvious" fixes: with the skill alone it was used in <strong>1 of 3 runs</strong>; with a one-line rule in CLAUDE.md, <strong>3 of 3</strong>. The README now ships that rule.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/only-what-i-asked" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-3)">
+        <div class="cart-top"><span>AGENT SKILL &middot; DEBUGGING</span></div>
+        <div class="cart-body">
+          <h3>break-the-loop</h3>
+          <p>Stops coding agents from retrying the same failing fix: logs each attempt by error signature, warns on the second try, and forces root-cause debugging after two misses.</p>
+          <ul class="loot"><li><b>3rd try</b><span>forced STOP</span></li><li><b>0</b><span>dependencies</span></li></ul>
+          <ul class="chips"><li>Python</li><li>Agent skills</li><li>Claude Code hooks</li><li>CLI design</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>When a test keeps failing, coding agents tend to try small variations of the same fix again and again. This skill keeps a log of every attempt, notices when the same error comes back, and after two misses makes the agent stop guessing and find the actual cause, or ask you.</p></section>
+            <section><h4>Problem</h4><p>Each retry looks like a new idea from the inside, so the loop burns time and tokens, and it can end with the agent "fixing" the problem by weakening the test.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Recognize the same error:</strong> the script picks out the real error line, not the traceback around it, and strips out numbers, file:line locations, paths, memory addresses and timestamps. So <code>assert 19.5 == 10</code> and <code>assert 19.0 == 10</code> count as the same failure.</li>
+              <li><strong>Escalate step by step:</strong> the first attempt is fine; the second gets a warning that the next fix must be a different kind, based on evidence; the third, or six attempts in a row without solving it, means STOP: switch to root-cause debugging or ask the user. The script signals each stage with its exit code (0, 1, 2).</li>
+              <li><strong>Count automatically:</strong> a Claude Code hook watches failed test and build commands, so loops are caught even when the agent never logs an attempt.</li>
+              <li><strong>No cheating:</strong> the skill forbids escaping a loop by skipping tests, loosening assertions, swallowing exceptions or hardcoding expected values.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Failing output</li><li>Error signature</li><li>Attempt log</li><li>Go / warn / STOP</li></ul><p class="case-caption">The log lives in .attempts/log.json at the repo root and is kept out of git automatically.</p></section>
+            <section><h4>Outcome</h4><p>Unit and CLI tests run on Linux, macOS and Windows, and a reproducible demo shows attempt 1, WARNING, then STOP. In a real Claude Code run on a test broken by an invisible non-breaking space, the agent logged its attempt first and fixed the root cause on the first try. That run never reached the WARNING or STOP stages; the tests and demo cover those.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/break-the-loop" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-2)">
+        <div class="cart-top"><span>AGENT SKILL &middot; CONTEXT</span></div>
+        <div class="cart-body">
+          <h3>where-we-left-off</h3>
+          <p>Makes coding agents remember where you left off: a short, verified HANDOFF.md that the next session, or a different agent, reads and continues from.</p>
+          <ul class="loot"><li><b>&lt;80</b><span>lines per handoff</span></li><li><b>Any</b><span>agent can resume</span></li></ul>
+          <ul class="chips"><li>Agent skills</li><li>Claude Code hooks</li><li>Python</li><li>Markdown</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>A shift-handover note for coding agents. At the end of a session the agent writes a short HANDOFF.md saying what it was doing, what was decided and what to do next; the next session, or a different agent, reads it and carries on instead of starting from scratch.</p></section>
+            <section><h4>Problem</h4><p>Every new agent session starts from zero. You re-explain the project, the agent reopens decisions you already made and retries the fix that failed yesterday, and long sessions lose details when they are compacted.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Write from facts:</strong> at the end of a session the agent checks git state and runs the tests, then writes the goal, current state, decisions with reasons, approaches tried and rejected, gotchas and the exact next step, in under 80 lines.</li>
+              <li><strong>Resume with a check:</strong> the next session compares the recorded branch, commit and changes with the repo, warns when the note may be out of date, sums up in three lines, and never retries anything listed under "Tried and rejected".</li>
+              <li><strong>Load automatically:</strong> a Claude Code session-start hook puts HANDOFF.md into the agent's context, and the file is kept out of commits through <code>.git/info/exclude</code>.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>Session 1 ends</li><li>Verified HANDOFF.md</li><li>Start hook</li><li>State check</li><li>Next step</li></ul><p class="case-caption">Plain Markdown, so a handoff from Claude Code can be picked up by Codex, Cursor or a teammate.</p></section>
+            <section><h4>Outcome</h4><p>In a real two-session Claude Code test, session 2 checked the repo against the handoff, added exactly the recorded next test, and did not reopen the recorded decision or retry the rejected approach. With the skill alone, session 1 skipped writing the note, so the README ships a one-line CLAUDE.md rule that makes it reliable.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://github.com/jayahareeswarreddy/where-we-left-off" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-3)">
+        <div class="cart-top"><span>LLM &middot; CAREER</span></div>
+        <div class="cart-body">
+          <h3>FutureTrackAI</h3>
+          <p>Career guidance that maps skills to relevant roles and practical learning roadmaps.</p>
+          <ul class="loot"><li><b>14</b><span>FastAPI endpoints</span></li><li><b>24</b><span>career paths</span></li></ul>
+          <ul class="chips"><li>Python</li><li>FastAPI</li><li>Groq / OpenAI</li><li>MongoDB</li><li>React</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>Enter your skills and get the career roles they fit best, the skills you are missing for each role, and a learning roadmap. The matching is plain arithmetic, so results are consistent; an LLM adds explanations on top, and the app still works when no model is available.</p></section>
+            <section><h4>Problem</h4><p>Career suggestions are more useful when people can see how their current skills fit a role and what to learn next. Recommendations that come only from a model can be inconsistent, hard to check, or unavailable when a provider key is missing.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Deterministic matching:</strong> skills are scored against a curated catalogue of <strong>24 career paths</strong> with weighted matching. Role scores and skill-gap numbers are calculated in code, never by the model.</li>
+              <li><strong>LLM for explanations only:</strong> Groq (Llama 3.3 70B) by default, or OpenAI by configuration, writes explanations and roadmap detail. Its reply must be JSON that passes a JSON Schema; if not, it is retried with the validation error fed back (with exponential backoff and jitter), and finally falls back to rule-based responses.</li>
+              <li><strong>Optional database:</strong> saved profiles persist in MongoDB when it is available, and the service keeps working with an in-memory store when it is not.</li>
+            </ul></section>
+            <section><h4>Architecture</h4><ul class="case-architecture"><li>React skills form</li><li>FastAPI</li><li>Deterministic role scoring</li><li>Optional LLM enrichment</li><li>Validated results</li></ul><p class="case-caption">Provider calls run off the async event loop; health reporting exposes retries, schema rejections, and fallback counts.</p></section>
+            <section><h4>Outcome</h4><p>Structured role matches, skill gaps and learning roadmaps through 14 endpoints, fully working with no API key: <code>GET /health</code> reports which path is live. <strong>43 API tests</strong> run in CI without MongoDB or an API key, so the fallback path is tested as a supported setup, and the frontend deploys to GitHub Pages.</p></section>
+          </div></details>
+          <p class="cart-links"><a class="btn" href="https://jayahareeswarreddy.github.io/FutureTrack-AI/" target="_blank" rel="noopener">Live demo &#8599;</a><a class="btn" href="https://github.com/jayahareeswarreddy/FutureTrack-AI" target="_blank" rel="noopener">Code on GitHub &#8599;</a></p>
+        </div>
+        <div class="ridges"></div>
+      </article>
+      <article class="cart box" style="--band:var(--band-4)">
+        <div class="cart-top"><span>DEEP LEARNING</span></div>
+        <div class="cart-body">
+          <h3>Brain Tumor Detection</h3>
+          <p>A CNN&ndash;VGG16 hybrid that sorts brain MRI scans into eight classes.</p>
+          <ul class="loot"><li><b>99%</b><span>accuracy</span></li><li><b>8</b><span>MRI classes</span></li></ul>
+          <ul class="chips"><li>Python</li><li>TensorFlow</li><li>Pandas</li><li>Scikit-learn</li><li>CNN</li><li>VGG16</li></ul>
+          <details><summary>Open case study</summary><div class="case-study">
+            <section><h4>In plain words</h4><p>A deep learning model that looks at a brain MRI image and predicts which of eight classes it belongs to. It is a hybrid of a convolutional neural network (CNN), the standard model type for images, and VGG16, a well-known image-recognition architecture.</p></section>
+            <section><h4>Problem</h4><p>Brain MRI classification has to tell several tumor classes apart, and one overall score can hide a class the model keeps getting wrong.</p></section>
+            <section><h4>How it works</h4><ul>
+              <li><strong>Data:</strong> prepared the MRI image dataset with Pandas and trained the hybrid CNN&ndash;VGG16 classifier in TensorFlow.</li>
+              <li><strong>Evaluation beyond accuracy:</strong> precision (how often a predicted class is right), recall (how many of each class are found), F1-score, and a confusion matrix that shows which classes get mistaken for which.</li>
+            </ul></section>
+            <section><h4>Outcome &amp; scope</h4><p>The project reports <strong>99% accuracy across eight classes</strong> on its evaluated dataset. This is an experimental research result, not a clinical diagnostic system.</p></section>
+          </div></details>
+        </div>
+        <div class="ridges"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WORLD 1-5 : TROPHY ROOM ===== -->
+<section id="trophies">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">World 1-5 &middot; Trophy room</p>
+      <h2>ACHIEVEMENTS</h2>
+      <p>Two are still locked. You can unlock both from this page.</p>
+    </div>
+    <div class="achs">
+      <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Certification</span><h3>Claude Code in Action</h3><p>Anthropic</p></div></article>
+      <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Certification</span><h3>Build Autonomous AI Agents From Scratch With Python</h3><p>Udemy</p></div></article>
+      <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Certification</span><h3>Master RAG: Ultimate Retrieval-Augmented Generation Course</h3><p>Udemy</p></div></article>
+      <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Certification</span><h3>MongoDB Associate Developer</h3><p>MongoDB</p></div></article>
+      <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Certification</span><h3>Machine Learning with Python</h3><p>freeCodeCamp</p></div></article>
+      <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Research</span><h3>Critical Hit</h3><p>99% accuracy across 8 MRI classes.</p></div></article>
+      <article class="ach box"><canvas data-sprite="trophy" aria-hidden="true"></canvas><div><span class="kind">Evaluation</span><h3>Benchmarker</h3><p>27 RAG configurations measured head to head.</p></div></article>
+      <article class="ach box locked" data-ach="scout"><canvas data-sprite="lock" aria-hidden="true"></canvas><div><span class="kind">Locked</span><h3>Talent Scout</h3><p>Collect 100 coins in Ship It!</p></div></article>
+      <article class="ach box locked" data-ach="coop"><canvas data-sprite="lock" aria-hidden="true"></canvas><div><span class="kind">Locked</span><h3>Co-op Mode</h3><p>Send Jaya a message.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BONUS STAGE : PLAYABLE RUNNER ===== -->
+<section id="play">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Bonus stage &middot; Playable</p>
+      <h2>SHIP IT!</h2>
+      <p>Help Jaya get to production. Jump the bugs, stay on the ground under the hallucinations, and grab the blue gems to collect skills. This is the only place to earn coins: gold coins are worth 1, gems are worth 5.</p>
+    </div>
+    <div class="arcade box">
+      <canvas id="game" tabindex="0" aria-label="Ship It runner game. Press Space, the Up arrow or tap to start and to jump."></canvas>
+      <div class="arcade-foot">
+        <p><kbd>Space</kbd> / <kbd>&uarr;</kbd> / tap to jump</p>
+        <div class="got"><span>Skills this run <b id="skillCount">0/12</b></span><ul class="chips" id="gotSkills"></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STORY : JAYA VS EVERYTHING (closed until the visitor asks for it) ===== -->
+<div class="story-gate" id="storyGate">
+  <div class="wrap">
+    <div class="story-gate-copy">
+      <p class="eyebrow">9 rounds &middot; 1 fighter</p>
+      <h2>Want to see the story of Jaya?</h2>
+      <button class="btn coin" id="storyToggle" aria-expanded="false" aria-controls="story">&#9654; Play the story</button>
+    </div>
+    <canvas class="story-gate-portrait" id="storyPortrait" role="img" aria-label="Dotted portrait of Jaya"></canvas>
+  </div>
+</div>
+<div id="story" hidden>
+  <div class="st-stage">
+    <canvas id="stCanvas" aria-hidden="true"></canvas>
+    <div class="st-bar"><span id="stRes" aria-hidden="true">SCROLL TO FIGHT</span><a class="st-skip" id="stSkip" href="#storyGate">Close story</a></div>
+    <div class="st-cap" id="stCap" aria-hidden="true"><small id="stWhen"></small><p id="stLine"></p></div>
+    <div class="st-final" id="stFinal" hidden>
+      <a class="st-email" href="#contact">jayahareeswar2004@gmail.com</a>
+      <p>Still training. Player 2, press Hire.</p>
+      <div class="st-final-btns"><a class="btn coin" href="#contact">&#9654; Hire</a><a class="btn" href="#play">Play the bonus level</a></div>
+    </div>
+  </div>
+  <div class="st-board">
+    <h2>Jaya Hareeswar Reddy Gudisa: the story</h2>
+    <ol>
+      <li><span class="st-when">9 rounds. 1 fighter.</span><p class="st-line">Scroll to fight.</p></li>
+      <li><span class="st-when">2020 &middot; KKR Gowtham, Guntur</span><p class="st-line">Round 1: The Homework Monster. Scored 100%.</p></li>
+      <li><span class="st-when">2020&ndash;2022 &middot; ARKA Junior College</span><p class="st-line">Round 2: The M.P.C. Hydra. Intermediate, MPC, 91%.</p></li>
+      <li><span class="st-when">2022&ndash;2026 &middot; SRM University&ndash;AP</span><p class="st-line">Round 3: The 8 AM Lecture. B.Tech CSE, CGPA 8.1/10.</p></li>
+      <li><span class="st-when">Jan&ndash;May 2025 &middot; Brain tumor research</span><p class="st-line">Round 4: Overfit, the Mirror Demon. 8 MRI classes, 99% on the evaluated dataset.</p></li>
+      <li><span class="st-when">Project &middot; Prompt-to-UI Generator</span><p class="st-line">Round 5: The Syntax Error Swarm. Text prompts in, React components out.</p></li>
+      <li><span class="st-when">Project &middot; RAG Eval</span><p class="st-line">Round 6: The Bad Chunk Horde. 27 RAG configurations measured.</p></li>
+      <li><span class="st-when">Project &middot; FutureTrackAI</span><p class="st-line">Round 7: The Malformed JSON Ninja. 14 FastAPI endpoints, JSON-schema validation.</p></li>
+      <li><span class="st-when">Apr 2026 &ndash; Oct 2026 &middot; Germany</span><p class="st-line">Round 8: The Hallucinator. AI Engineer, TaskWin GmbH.</p></li>
+      <li><span class="st-when">Oct 2026 &ndash; Present &middot; Full-time</span><p class="st-line">Round 9: Prod Bug, Friday 5 PM. Junior Software Developer, TaskWin India Private Limited.</p></li>
+      <li><span class="st-when">Final round</span><p class="st-line">The Recruiter. Still training. Player 2, press Hire.</p></li>
+    </ol>
+  </div>
+</div>
+
+<!-- ===== WORLD 1-6 : CONTACT ===== -->
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">World 1-6 &middot; Player 2 has entered</p>
+      <h2>START A CO-OP QUEST</h2>
+      <p>Hiring for LLM, RAG or agent work? I reply to every message.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="reach">
+        <div class="mail box"><code>jayahareeswar2004@gmail.com</code><button class="toggle" data-copy="jayahareeswar2004@gmail.com">COPY</button></div>
+        <div class="mail box"><code>+91 6303673727</code><a class="toggle" href="tel:+916303673727">CALL</a><button class="toggle" data-copy="+916303673727">COPY</button></div>
+        <div class="links">
+          <a class="btn" href="https://www.linkedin.com/in/jayahareeswarreddy" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn" href="https://github.com/jayahareeswarreddy" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="resume.pdf" download="Jaya_Hareeswar_Reddy_Gudisa_Resume.pdf">Resume PDF</a>
+        </div>
+        <p class="hint">Based in Guntur, India.</p>
+      </div>
+      <form class="box" id="questForm">
+        <label for="fName">Your name<input id="fName" name="fName" required autocomplete="name" placeholder="Ada Lovelace"></label>
+        <label for="fEmail">Your email<input id="fEmail" name="fEmail" type="email" required autocomplete="email" placeholder="you@company.com"></label>
+        <label for="fMsg">The quest<textarea id="fMsg" name="fMsg" required placeholder="Role, team, and what you'd like to build together"></textarea></label>
+        <input id="fHoney" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+        <button class="btn primary" type="submit">&#9654; Send quest invite</button>
+        <p class="form-status" id="formStatus" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="end">THANKS FOR PLAYING</div>
+    <p>Built by Jaya Hareeswar Reddy Gudisa &middot; &copy; 2026 &middot; <a href="https://www.linkedin.com/in/jayahareeswarreddy" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="https://github.com/jayahareeswarreddy" target="_blank" rel="noopener">GitHub</a></p>
+    <p>Psst: <kbd>&uarr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&darr;</kbd> <kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>B</kbd> <kbd>A</kbd></p>
+  </div>
+</footer>
+
+<dialog id="tldr" aria-labelledby="tldrTitle">
+  <div class="dlg-head"><h2 id="tldrTitle">10-SECOND SUMMARY</h2><button class="toggle" id="closeTldr" aria-label="Close summary">X</button></div>
+  <dl class="tldr">
+    <div><dt>Who</dt><dd><strong>Jaya Hareeswar Reddy Gudisa</strong>, Software Engineer: applied AI &amp; machine learning, Python backend. Guntur, India, open to relocation</dd></div>
+    <div><dt>Now</dt><dd>Junior Software Developer at <strong>TaskWin India Private Limited</strong> since Oct 2026. Before that, AI Engineer at <strong>TaskWin GmbH, Germany</strong> (Apr 2026 &ndash; Oct 2026), then moved to TaskWin&rsquo;s new Indian entity: Python and FastAPI backend services, RAG pipelines, LLM tool-calling workflows, external REST API integrations, and monitoring LLM latency and token consumption.</dd></div>
+    <div><dt>Core stack</dt><dd>Python, FastAPI, RAG, AI agents, PyTorch, Hugging Face Transformers, QLoRA, PostgreSQL, Kafka, Debezium, Docker and GitHub Actions</dd></div>
+    <div><dt>Highlights</dt><dd>tokenguard: tokens in a repeated tool-call loop cut from 12,975 to 285 &middot; RAG Eval: top-1 retrieval 86% &rarr; 96% with AST chunking + BM25 &middot; NL2SQL: execution accuracy 66.7% &rarr; 71.5% after a QLoRA fine-tune</dd></div>
+    <div><dt>Education</dt><dd>B.Tech CSE, SRM University&ndash;AP, 2022&ndash;2026, CGPA 8.1/10</dd></div>
+    <div><dt>Credentials</dt><dd>Claude Code in Action (Anthropic) &middot; Build Autonomous AI Agents From Scratch With Python (Udemy) &middot; Master RAG: Ultimate Retrieval-Augmented Generation Course (Udemy) &middot; MongoDB Associate Developer &middot; Machine Learning with Python course (freeCodeCamp)</dd></div>
+    <div><dt>Email</dt><dd>jayahareeswar2004@gmail.com</dd></div>
+    <div><dt>Phone</dt><dd>+91 6303673727</dd></div>
+  </dl>
+  <div class="dlg-foot">
+    <a class="btn primary" href="resume.pdf" download="Jaya_Hareeswar_Reddy_Gudisa_Resume.pdf">Resume PDF</a>
+    <a class="btn" href="https://www.linkedin.com/in/jayahareeswarreddy" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="btn" href="https://github.com/jayahareeswarreddy" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn" href="#contact" id="tldrContact">Get in touch</a>
+  </div>
+</dialog>
+
+<!-- ===== LUFFY : floating AI sidekick (hidden until CHAT_ENDPOINT is set) ===== -->
+<div class="bot" id="bot" hidden>
+  <div class="bot-panel box" id="botPanel" role="dialog" aria-label="Chat with Luffy, the AI sidekick" hidden>
+    <div class="bot-head">
+      <img class="luffy-mark" src="luffy-logo.svg" alt="">
+      <div><b>LUFFY</b><span>Jaya's AI sidekick. Ready for an adventure.</span></div>
+      <button class="toggle" id="botClose" aria-label="Close chat">X</button>
+    </div>
+    <div class="bot-log" id="botLog" role="log" aria-live="polite"></div>
+    <div class="bot-chips" id="botChips">
+      <button type="button">What does Jaya do?</button>
+      <button type="button">Which projects has Jaya built?</button>
+      <button type="button">How do I contact Jaya?</button>
+    </div>
+    <form class="bot-form" id="botForm">
+      <label class="sr" for="botInput">Your question for Luffy</label>
+      <input id="botInput" maxlength="300" autocomplete="off" required placeholder="Ask anything about Jaya...">
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+    <p class="bot-note">An AI answers from Jaya's resume. It can get things wrong.</p>
+  </div>
+  <div class="bot-tip" id="botTip" hidden>Psst! I'm Luffy, Jaya's AI sidekick. Ask me anything.</div>
+  <button class="bot-fab" id="botFab" aria-expanded="false" aria-controls="botPanel" aria-label="Chat with Luffy, the AI sidekick"><img class="luffy-mark" src="luffy-logo.svg" alt=""></button>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<canvas id="rain" hidden aria-hidden="true"></canvas>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EMAIL = 'jayahareeswar2004@gmail.com';
+const ls = { get: k => { try { return localStorage.getItem(k) } catch { return null } },
+             set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
+
+/* the sticky header's height, so the story stage can sit just under it */
+const hudEl = $('.hud'), setHud = () => document.documentElement.style.setProperty('--hud', hudEl.offsetHeight + 'px');
+setHud(); new ResizeObserver(setHud).observe(hudEl);
+
+/* ---------- pixel sprites: one char per pixel, X = the canvas's CSS color ---------- */
+const SPRITES = {
+  hero: [
+    '.....KKKKKK.....','....KHHHHHHK....','...KHHHHHHHHK...','...KHHSSSSHHK...','...KHSSSSSSHK...',
+    '...KSEWSSEWSK...','...KSSSSSSSSK...','...KSSSKKSSSK...','....KSSSSSSK....','.....KKSSKK.....',
+    '...KKBBBBBBKK...','..KBBBBYYBBBBK..','..KBBBBBBBBBBK..','.KGGGGGGGGGGGGK.','.KGGGGCCGGGGGGK.',
+    '.KKKKKKKKKKKKKK.','...KPPPKKPPPK...','...KKKK..KKKK...'],
+  cloud: ['....XXX.....','..XXXXXXX...','.XXXXXXXXXX.','XXXXXXXXXXXX'],
+  code:  ['........','....X...','.X..X.X.','X..X...X','.X.X..X.','...X....','........','........'],
+  spark: ['...X..X.','...X.XXX','..XXX.X.','XXXXXXX.','..XXX...','...X....','...X....','........'],
+  chip:  ['..X..X..','.XXXXXX.','XX....XX','.X.XX.X.','.X.XX.X.','XX....XX','.XXXXXX.','..X..X..'],
+  db:    ['.XXXXXX.','X......X','XXXXXXXX','X......X','XXXXXXXX','X......X','.XXXXXX.','........'],
+  bars:  ['......X.','......X.','...X..X.','...X..X.','X..X..X.','X..X..X.','XXXXXXXX','........'],
+  hammer:['.XXXXX..','.XXXXXX.','.XXXXX..','...X....','...X....','...X....','...X....','........'],
+  trophy:['.XXXXX..','XXXXXXX.','X.XXX.X.','.XXXXX..','..XXX...','...X....','..XXX...','.XXXXX..'],
+  lock:  ['..XXX...','.X...X..','.X...X..','XXXXXXX.','XXX.XXX.','XXX.XXX.','XXXXXXX.','........'],
+};
+SPRITES.blink = SPRITES.hero.map((r, i) => i === 5 ? r.replace(/[EW]/g, 'S') : r);
+SPRITES.run = SPRITES.hero.slice(0, 16).concat(['..KPPPK..KPPPK..', '..KKKK....KKKK..']);
+Object.assign(SPRITES, {
+  bug:   ['.K....K.','..KrrK..','.KrrrrK.','KrWrrWrK','.KrrrrK.','K.KrrK.K','.K....K.'],
+  ghost: ['..gggg..','.gggggg.','gWKggWKg','gggggggg','gggggggg','g.gg.gg.'],
+  coin:  ['.yyyy.','yyyoyy','yyyoyy','yyyoyy','yyyoyy','.yyyy.'],
+  gem:   ['...bb...','..bWbb..','.bWbbbb.','bbbbbbbd','.bbbbbd.','..bbdd..','...dd...'],
+});
+const PAL = { K:'#1b2633', H:'#241710', S:'#c68642', E:'#1b2633', W:'#ffffff', B:'#1288b8', Y:'#f6c22e', G:'#9aa9b8', C:'#5ef0ff', P:'#2c3e50', N:'#22357a',
+              r:'#e0483e', g:'#9b6bff', y:'#f6c22e', o:'#b98300', b:'#41b4e2', d:'#0f6f93' };
+
+function draw(cv, name = cv.dataset.sprite, cur = getComputedStyle(cv).color) {
+  const rows = SPRITES[name], ctx = cv.getContext('2d');
+  cv.width = rows[0].length; cv.height = rows.length;
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '.') return;
+    ctx.fillStyle = ch === 'X' ? cur : PAL[ch];
+    ctx.fillRect(x, y, 1, 1);
+  }));
+}
+const drawAll = () => $$('canvas[data-sprite]').forEach(c => draw(c));
+drawAll();
+const hero = $('#heroSprite');
+if (!reduce) setInterval(() => { draw(hero, 'blink'); setTimeout(() => draw(hero), 140); }, 3400);
+
+/* ---------- theme (day / night) ---------- */
+const root = document.documentElement, themeBtn = $('#theme');
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const syncTheme = () => { themeBtn.textContent = isDark() ? 'DAY' : 'NIGHT'; drawAll(); };
+if (ls.get('theme')) root.dataset.theme = ls.get('theme');
+syncTheme();
+themeBtn.onclick = () => { root.dataset.theme = isDark() ? 'light' : 'dark'; ls.set('theme', root.dataset.theme); syncTheme(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+
+/* ---------- sound: off until the visitor turns it on ---------- */
+let sfx = false, ac;
+$('#sfx').onclick = e => { sfx = !sfx; e.currentTarget.setAttribute('aria-pressed', sfx); if (sfx) beep(); };
+function beep(f = 988, d = .12) {
+  if (!sfx) return;
+  try {
+    ac ||= new AudioContext();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = 'square'; g.gain.value = .035;
+    o.frequency.setValueAtTime(f, t); o.frequency.setValueAtTime(f * 1.335, t + d / 3);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch {}
+}
+
+/* ---------- toasts ---------- */
+function toast(title, body) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.innerHTML = `<b></b><span></span>`;
+  t.firstChild.textContent = title; t.lastChild.textContent = body;
+  $('#toasts').append(t); setTimeout(() => t.remove(), 4200);
+}
+
+/* ---------- coins: each source pays once ---------- */
+let coins = 0; const paid = new Set();
+const counter = $('#coins');
+function earn(key, n) {
+  if (paid.has(key)) return;
+  paid.add(key); addCoins(n);
+}
+function addCoins(n) {
+  coins += n;
+  $('#coinCount').textContent = coins;
+  counter.classList.remove('bump'); void counter.offsetWidth; counter.classList.add('bump');
+  const p = document.createElement('span'); p.className = 'pop'; p.textContent = '+' + n;
+  counter.append(p); setTimeout(() => p.remove(), 800);
+  beep();
+  if (coins >= 100) unlock('scout', 'Talent Scout', 'You won 100 coins in Ship It! Jaya would love to hear from you.');
+}
+function unlock(id, title, body) {
+  const card = $(`[data-ach="${id}"]`);
+  if (!card.classList.contains('locked')) return;
+  card.classList.replace('locked', 'unlocked');
+  const cv = $('canvas', card); cv.dataset.sprite = 'trophy'; draw(cv);
+  $('.kind', card).textContent = 'Unlocked';
+  toast('ACHIEVEMENT UNLOCKED: ' + title.toUpperCase(), body);
+  beep(1319, .3); rain();
+}
+
+// Coins are earned only by playing Ship It!; clicking or tapping around the page pays nothing.
+
+/* ---------- coin rain ---------- */
+function rain() {
+  if (reduce) return;
+  const cv = $('#rain'), ctx = cv.getContext('2d');
+  cv.hidden = false; cv.width = innerWidth; cv.height = innerHeight;
+  const drops = Array.from({ length: 70 }, () => ({ x: Math.random() * cv.width, y: -Math.random() * cv.height, v: 3 + Math.random() * 5, s: 4 * (3 + (Math.random() * 3 | 0)) }));
+  const t0 = performance.now();
+  (function frame(t) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (const d of drops) {
+      d.y += d.v;
+      ctx.fillStyle = '#f6c22e'; ctx.fillRect(d.x, d.y, d.s, d.s * 1.25);
+      ctx.fillStyle = '#b98300'; ctx.fillRect(d.x + d.s * .4, d.y + d.s * .25, d.s * .2, d.s * .75);
+    }
+    if (t - t0 < 2800) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, cv.width, cv.height); cv.hidden = true; }
+  })(t0);
+}
+
+/* ---------- RPG dialogue ---------- */
+const LINES = [
+  "Hey there, traveler! I'm Jaya, a Junior Software Developer at TaskWin.",
+  "I build LLM apps, RAG pipelines and tool-calling agents, mostly in Python and FastAPI.",
+  "My favourite boss fight: getting a model to return valid JSON on the first try. Every time.",
+  "Short on time? Hit the 10-second summary. Got a minute? Play Ship It! below and grab some coins.",
+];
+let line = 0, typer;
+function type(text, who = 'JAYA', ms = 24) {
+  const el = $('#dlgText'); clearInterval(typer);
+  $('#dlgWho').textContent = who; $('#dlgLive').textContent = text;
+  if (reduce) { el.textContent = text; return; }
+  let n = 0; el.textContent = '';
+  typer = setInterval(() => { el.textContent = text.slice(0, ++n); if (n >= text.length) clearInterval(typer); }, ms);
+}
+const say = i => type(LINES[i]);
+$('#dlgNext').onclick = () => { line = (line + 1) % LINES.length; say(line); beep(660, .06); };
+
+/* ---------- ask the AI sidekick: answers come from the Cloudflare Worker in worker/ ---------- */
+const CHAT_ENDPOINT = 'https://jaya-portfolio-chat.jayahareeswar.workers.dev/'; // the deployed Worker URL; the ask box and Luffy stay hidden until this is set
+const chatLog = [];
+async function askAI(q) {
+  try {
+    const r = await fetch(CHAT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [...chatLog, { role: 'user', content: q }] }) });
+    if (r.status === 429) return `I've answered a lot of questions and need a short rest. Try again in a bit, or email ${EMAIL}.`;
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok || !res.reply) throw new Error(res.error || `HTTP ${r.status}`);
+    chatLog.push({ role: 'user', content: q }, { role: 'assistant', content: res.reply.slice(0, 500) });
+    chatLog.splice(0, Math.max(0, chatLog.length - 10)); // the Worker accepts 12 messages; keep the last 5 exchanges
+    return res.reply;
+  } catch (err) {
+    console.error('Chat failed:', err.message);
+    return `My AI sidekick is resting right now. Email ${EMAIL} instead.`;
+  }
+}
+function addMsg(role, text) {
+  const log = $('#botLog'), m = document.createElement('div');
+  m.className = 'msg ' + role; m.textContent = text;
+  log.append(m); log.scrollTop = log.scrollHeight;
+  return m;
+}
+
+if (CHAT_ENDPOINT) { $('#askForm').hidden = false; $('#askNote').hidden = false; }
+$('#askForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const input = $('#askInput'), btn = $('button', e.target), q = input.value.trim();
+  if (!q) return;
+  btn.disabled = true; input.value = ''; type('Thinking...', 'JAYA.AI'); beep(660, .06);
+  const a = await askAI(q);
+  addMsg('me', q); addMsg('ai', a); // keep the floating chat's history complete
+  type(a, 'JAYA.AI', 12);
+  btn.disabled = false; input.focus();
+});
+
+/* ---------- Luffy: the floating chat ---------- */
+{
+  const fab = $('#botFab'), panel = $('#botPanel'), tip = $('#botTip'), input = $('#botInput'), chips = $('#botChips');
+  let busy = false;
+  function openBot(open) {
+    panel.hidden = !open; tip.hidden = true; fab.setAttribute('aria-expanded', open);
+    if (!open) { fab.focus(); return; }
+    if (!$('#botLog').children.length) addMsg('ai', "I'm Luffy, Jaya's AI sidekick. Ask me anything about Jaya's work.");
+    input.focus(); beep(880, .08);
+  }
+  async function send(q) {
+    if (busy || !q) return;
+    busy = true; chips.hidden = true; addMsg('me', q);
+    const wait = addMsg('ai wait', '');
+    const a = await askAI(q);
+    wait.classList.remove('wait'); wait.textContent = a; $('#botLog').scrollTop = $('#botLog').scrollHeight;
+    busy = false; beep(660, .06);
+  }
+  fab.onclick = () => openBot(panel.hidden);
+  $('#botClose').onclick = () => openBot(false);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) openBot(false); });
+  $('#botForm').addEventListener('submit', e => { e.preventDefault(); const q = input.value.trim(); input.value = ''; send(q); });
+  chips.addEventListener('click', e => { if (e.target.tagName === 'BUTTON') send(e.target.textContent); });
+
+  if (CHAT_ENDPOINT) {
+    $('#bot').hidden = false;
+    setTimeout(() => { if (panel.hidden) { tip.hidden = false; setTimeout(() => tip.hidden = true, 9000); } }, 4000);
+  }
+}
+
+/* ---------- poke the avatar ---------- */
+const QUIPS = [
+  "Ouch! Poking me pays nothing. The coins are in Ship It!",
+  "I don't hallucinate. My retrieval step makes sure of it.",
+  "Favourite data structure? A well-chunked document.",
+  "tool_call: hire_jaya(). Status: waiting for your approval.",
+  "The portrait is right here; the story is optional.",
+];
+let pokes = 0, bubbleTimer;
+$('#avatar').onclick = e => {
+  const a = e.currentTarget, b = $('#bubble');
+  a.classList.remove('jump'); void a.offsetWidth; a.classList.add('jump');
+  setTimeout(() => a.classList.remove('jump'), 500);
+  b.textContent = QUIPS[pokes % QUIPS.length]; b.hidden = false;
+  clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => b.hidden = true, 3000);
+  pokes++;
+  beep(523, .1);
+};
+
+/* ---------- 10-second summary ---------- */
+const dlg = $('#tldr');
+$('#openTldr').onclick = () => dlg.showModal();
+$('#closeTldr').onclick = () => dlg.close();
+$('#tldrContact').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+/* ---------- contact ---------- */
+$$('[data-copy]').forEach(b => b.onclick = async () => {
+  const text = b.dataset.copy;
+  try { await navigator.clipboard.writeText(text); toast('COPIED', text + ' is on your clipboard.'); }
+  catch { getSelection().selectAllChildren($('code', b.parentElement)); toast('SELECTED', 'Press Ctrl+C to copy it.'); }
+});
+
+// Delivered by Web3Forms straight to the Gmail inbox, so the visitor's own mail app (e.g. an Outlook/Microsoft
+// account) is never involved. The key only names the inbox and is designed to sit in page source. Sent as FormData,
+// not JSON, because that needs no CORS preflight. Moved off FormSubmit when its origin went down (Cloudflare 522).
+const FORM_ENDPOINT = 'https://api.web3forms.com/submit', WEB3FORMS_KEY = '5b4c9284-f5f2-44e0-a1c8-d597527c5db7';
+$('#questForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target, btn = $('button[type="submit"]', form), status = $('#formStatus');
+  const name = $('#fName').value.trim(), from = $('#fEmail').value.trim(), message = $('#fMsg').value.trim();
+  btn.disabled = true; status.classList.remove('err'); status.textContent = 'Sending...';
+  try {
+    if (!WEB3FORMS_KEY) throw new Error('no form key set');
+    const data = new FormData();
+    data.append('access_key', WEB3FORMS_KEY); data.append('name', name); data.append('email', from); data.append('message', message);
+    data.append('subject', `Portfolio: quest invite from ${name}`);
+    if ($('#fHoney').value) data.append('botcheck', 'true'); // only a bot fills the hidden field
+    const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
+    const res = await r.json().catch(() => ({}));
+    if (!r.ok || res.success !== true) throw new Error(res.message || res.body?.message || `HTTP ${r.status}`);
+    form.reset();
+    status.textContent = 'Quest invite delivered. Jaya will reply to your email soon.';
+    unlock('coop', 'Co-op Mode', 'Player 2 joined the party. Jaya will reply soon.');
+  } catch (err) {
+    console.error('Contact form failed:', err.message); // the reason stays in the console, visitors get a way forward
+    status.classList.add('err');
+    status.textContent = `The form isn't working right now. Please email ${EMAIL}.`;
+  } finally { btn.disabled = false; }
+});
+
+/* ---------- bonus stage: Ship It! (endless runner, 320x120 logical pixels) ---------- */
+{
+  const cv = $('#game'), ctx = cv.getContext('2d'), W = 320, H = 120, GROUND = 100, STAND = GROUND - 18;
+  cv.width = W; cv.height = H;
+  const SKILLS = ['Python', 'LLMs', 'RAG', 'AI Agents', 'Function Calling', 'Embeddings', 'Vector Search', 'BM25', 'FastAPI', 'PyTorch', 'Kafka', 'Docker'];
+  const DEATHS = ['SEGFAULT!', 'NULL POINTER!', 'RATE LIMITED!', 'MERGE CONFLICT!', 'FLAKY TEST!', 'TOKEN LIMIT!'];
+  const GC = {}, img = {};
+  let S, state = 'ready', last = 0, raf = 0, jumpAt = -1, overAt = 0, best = +ls.get('best') || 0;
+
+  // canvas can't read CSS vars per pixel, so theme colours + baked sprites are cached and rebuilt on theme change
+  function refresh() {
+    const cs = getComputedStyle(root);
+    for (const k of ['stage', 'cloud', 'hill', 'grass', 'grass-2', 'dirt', 'fg']) GC[k] = cs.getPropertyValue('--' + k).trim();
+    for (const k of ['hero', 'run', 'bug', 'ghost', 'coin', 'gem', 'cloud']) { img[k] = document.createElement('canvas'); draw(img[k], k, GC.cloud); }
+    if (state !== 'run') render();
+  }
+  function reset() {
+    S = { y: STAND, vy: 0, speed: 2.2, dist: 0, next: 140, spawned: 0, things: [], coins: 0, skills: [], frame: 0, msg: null, death: '' };
+    renderSkills();
+  }
+  const score = () => Math.floor(S.dist / 5) + S.coins * 5 + S.skills.length * 20;
+  const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+  function spawn() {
+    const x = W + 8;
+    // bugs sit on the ground (jump them); hallucinations float at head height (stay grounded)
+    S.things.push(Math.random() < .62 ? { t: 'bug', x, y: GROUND - 7, w: 8, h: 7 } : { t: 'ghost', x, y: 62, w: 8, h: 6 });
+    if (S.spawned % 5 === 4) S.things.push({ t: 'gem', x: x + 44, y: GROUND - 46, w: 8, h: 7 });
+    else if (Math.random() < .6) {
+      const y = Math.random() < .5 ? GROUND - 34 : GROUND - 14;
+      for (let i = 0; i < 3; i++) S.things.push({ t: 'coin', x: x + 34 + i * 10, y, w: 6, h: 6 });
+    }
+    S.spawned++;
+    // ponytail: gap grows with speed so every pattern stays clearable; tune 42/40/120 if it feels too easy or hard
+    S.next = S.dist + S.speed * 42 + 40 + Math.random() * 120;
+  }
+  function jump() {
+    if (S.y >= STAND && S.vy === 0) { S.vy = -4.6; beep(392, .06); }
+    else jumpAt = performance.now(); // buffered: fires on landing if pressed slightly early
+  }
+  function die() {
+    state = 'over'; overAt = performance.now();
+    S.death = DEATHS[Math.random() * DEATHS.length | 0];
+    if (score() > best) { best = score(); ls.set('best', best); }
+    beep(196, .25);
+  }
+  function step(k) {
+    S.frame += k;
+    S.speed = Math.min(5, S.speed + .0008 * k);
+    S.dist += S.speed * k;
+    S.vy += .25 * k; S.y += S.vy * k;
+    if (S.y >= STAND) { S.y = STAND; S.vy = 0; if (performance.now() - jumpAt < 140) { jumpAt = -1; jump(); } }
+    if (S.dist >= S.next) spawn();
+    const p = { x: 43, y: S.y + 2, w: 10, h: 16 };
+    for (const o of S.things) {
+      o.x -= S.speed * k;
+      if (o.t === 'ghost') o.y = 62 + Math.sin(S.frame / 8) * 2;
+      if (o.taken || !hit(p, o)) continue;
+      if (o.t === 'bug' || o.t === 'ghost') return die();
+      o.taken = true;
+      if (o.t === 'coin') { S.coins++; addCoins(1); continue; }
+      addCoins(5);
+      if (S.skills.length < SKILLS.length) {
+        const s = SKILLS[S.skills.length];
+        S.skills.push(s); renderSkills();
+        S.msg = { text: '+' + s.toUpperCase(), until: S.frame + 70 };
+        if (S.skills.length === SKILLS.length) { earn('allskills', 25); toast('FULL STACK!', 'Every skill collected in one run. Jaya would like a word.'); }
+      }
+    }
+    S.things = S.things.filter(o => !o.taken && o.x > -16);
+    if (S.msg && S.frame > S.msg.until) S.msg = null;
+  }
+  function text(t, x, y, size = 8, color = GC.fg, align = 'left') {
+    ctx.font = `${size}px "Press Start 2P", monospace`; ctx.textAlign = align; ctx.textBaseline = 'top'; ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+  }
+  function render() {
+    const d = S.dist;
+    ctx.fillStyle = GC.stage; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 4; i++) ctx.drawImage(img.cloud, ((i * 110 - d * .15) % 440 + 440) % 440 - 40, 12 + (i % 2) * 16);
+    ctx.fillStyle = GC.hill;
+    for (let i = 0; i < 6; i++) {
+      const x = ((i * 80 - d * .4) % 480 + 480) % 480 - 80, layers = 3 + (i * 7) % 3;
+      for (let j = 0; j < layers; j++) ctx.fillRect(Math.round(x) + j * 6, GROUND - (j + 1) * 6, 60 - j * 12, 6);
+    }
+    ctx.fillStyle = GC.dirt; ctx.fillRect(0, GROUND, W, H - GROUND);
+    ctx.fillStyle = GC.grass; ctx.fillRect(0, GROUND, W, 4);
+    ctx.fillStyle = GC['grass-2'];
+    for (let x = -Math.round(d % 16); x < W; x += 16) ctx.fillRect(x, GROUND + 4, 8, 2);
+    for (const o of S.things) ctx.drawImage(img[o.t], Math.round(o.x), Math.round(o.y));
+    const stride = state === 'run' && S.y >= STAND && (S.frame / 6 | 0) % 2;
+    ctx.drawImage(stride ? img.run : img.hero, 40, Math.round(S.y));
+    text('SCORE ' + String(score()).padStart(5, '0'), 6, 6);
+    text('BEST ' + String(best).padStart(5, '0'), W - 6, 6, 8, GC.fg, 'right');
+    if (S.msg) text(S.msg.text, W / 2, 22, 8, GC.fg, 'center');
+    if (state !== 'run') {
+      const [big, small] = state === 'ready' ? ['SHIP IT!', 'SPACE / TAP TO RUN']
+        : state === 'paused' ? ['PAUSED', 'SPACE / TAP TO RESUME']
+        : [S.death, `SCORE ${score()}  -  SPACE / TAP TO RETRY`];
+      ctx.fillStyle = 'rgba(15,22,32,.82)'; ctx.fillRect(0, 34, W, 48);
+      text(big, W / 2, 42, 16, '#f6c22e', 'center');
+      text(small, W / 2, 66, 8, '#ffffff', 'center');
+    }
+  }
+  function renderSkills() {
+    $('#gotSkills').replaceChildren(...(S.skills.length ? S.skills : ['None yet']).map(s => Object.assign(document.createElement('li'), { textContent: s })));
+    $('#skillCount').textContent = `${S.skills.length}/${SKILLS.length}`;
+  }
+  function loop(t) {
+    const k = Math.max(0, Math.min(2, (t - last) / 16.67)); last = t;
+    if (state === 'run') step(k);
+    render();
+    if (state === 'run') raf = requestAnimationFrame(loop);
+  }
+  function start() {
+    if (state === 'over') { if (performance.now() - overAt < 400) return; reset(); }
+    state = 'run';
+    cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(loop);
+  }
+  const press = () => state === 'run' ? jump() : start();
+  const pause = () => { if (state === 'run') state = 'paused'; };
+
+  addEventListener('keydown', e => {
+    if (![' ', 'ArrowUp', 'w', 'W'].includes(e.key)) return;
+    if (state !== 'run' && document.activeElement !== cv) return; // only steal Space from the page while playing
+    if (e.target.closest?.('input, textarea')) return;
+    e.preventDefault();
+    if (!e.repeat) press();
+  });
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.focus({ preventScroll: true }); press(); });
+  document.addEventListener('visibilitychange', () => document.hidden && pause());
+  new IntersectionObserver(([e]) => e.isIntersecting || pause(), { threshold: .4 }).observe(cv);
+  $('#playLink').addEventListener('click', () => setTimeout(() => cv.focus({ preventScroll: true }), 400));
+  themeBtn.addEventListener('click', refresh);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refresh);
+
+  reset(); refresh();
+  document.fonts.ready.then(() => state !== 'run' && render());
+}
+
+/* ---------- story: "Jaya vs Everything" ----------
+   Scroll scrubs a silhouette fight per life chapter on one sticky canvas. Every frame is a pure function of
+   (scene, t), so scrolling backwards replays correctly and no fight state has to be kept. Characters and plot
+   are original; each boss is beaten with a real skill or result from the résumé. */
+{
+  const story = $('#story'), stage = $('.st-stage'), cv = $('#stCanvas');
+  const INK = '#f3efe6', BLACK = '#05060a', GOLD = '#f6c22e', RED = '#e0483e', GREEN = '#4fd39a', DARK = '#0a0d14', RAD = Math.PI / 180;
+  const BEATS = $$('.st-board li').map(li => ({ when: $('.st-when', li).textContent, line: $('.st-line', li).textContent }));
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const lerp = (a, b, q) => a + (b - a) * q;
+  const ease = q => q * q * (3 - 2 * q);
+  const rnd = k => ((k * 9301 + 49297) % 233280) / 233280; // stable, so nothing flickers between frames
+  const POSTER = s => `${s}px Anton, Impact, "Arial Narrow", sans-serif`;
+
+  /* ---- dot portrait: the photo sampled into a grid of cells, each cell becomes one dot ---- */
+  const photo = new Image(), CROP = { x: .16, y: .03, s: .68 }, fields = {}; // tight on head and collar, so the face gets most of the dots
+  let tiles = {};
+  photo.onload = () => { paintGatePortrait(); story.classList.contains('play') ? req() : paintBoard(); };
+  photo.src = 'jaya.jpg';
+  // Rough head + shoulders outline in photo coordinates (0-1). Tune here if a different photo is used.
+  const inFigure = (x, y) => ((x - .5) / .165) ** 2 + ((y - .285) / .225) ** 2 < 1
+    || (y > .46 && x > lerp(.40, .1, seg(y, .5, .72)) && x < lerp(.62, .93, seg(y, .5, .72)));
+  function field(res) {
+    if (fields[res]) return fields[res];
+    if (!photo.naturalWidth) return null;
+    const c = document.createElement('canvas'); c.width = c.height = res;
+    const g = c.getContext('2d', { willReadFrequently: true }), f = new Float32Array(res * res), n = photo.naturalWidth;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(photo, CROP.x * n, CROP.y * n, CROP.s * n, CROP.s * n, 0, 0, res, res);
+    let px = null, soft = null;
+    try { // file:// taints the canvas; fall back to a flat silhouette
+      px = g.getImageData(0, 0, res, res).data;
+      // a blurred copy gives local contrast, which is what keeps eyes and glasses readable as dots
+      const tiny = document.createElement('canvas'); tiny.width = tiny.height = Math.max(8, res >> 1);
+      const tg = tiny.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(c, 0, 0, tiny.width, tiny.height);
+      g.imageSmoothingEnabled = true; g.drawImage(tiny, 0, 0, res, res);
+      soft = g.getImageData(0, 0, res, res).data;
+    } catch {}
+    for (let y = 0; y < res; y++) for (let x = 0; x < res; x++) {
+      const i = y * res + x;
+      if (!inFigure(CROP.x + (x + .5) / res * CROP.s, CROP.y + (y + .5) / res * CROP.s)) continue;
+      if (!px) { f[i] = .55; continue; }
+      const r = px[i * 4], gr = px[i * 4 + 1], b = px[i * 4 + 2], lum = (.3 * r + .59 * gr + .11 * b) / 255;
+      // Cool and not dark is the office background. The low threshold also drops hair-edge cells the downsample
+      // blended with the bright background (they drew a halo). Glasses glare looks the same, so the lens band is exempt.
+      const fx = CROP.x + (x + .5) / res * CROP.s, fy = CROP.y + (y + .5) / res * CROP.s, warm = r - b >= 18, lens = fx > .4 && fx < .64 && fy > .26 && fy < .36;
+      if (!warm && !lens && lum > .36) continue;
+      const softLum = (.3 * soft[i * 4] + .59 * soft[i * 4 + 1] + .11 * soft[i * 4 + 2]) / 255;
+      // Dot AREA carries brightness, as in print halftone, so the radius follows the square root of tone.
+      // Making the radius itself follow tone is what blew the skin out into a flat patch.
+      let tone = seg(clamp(lum + .9 * (lum - softLum)), .05, .88) ** 1.15;
+      if (!warm && !lens) tone = Math.min(tone, .28); // hair and shirt stay in shadow, behind the face
+      f[i] = Math.sqrt(tone) * 1.05 * seg(1 - (y + .5) / res, 0, .16); // bottom edge fades out
+    }
+    return fields[res] = f;
+  }
+  function tile(res, S) {
+    const key = res + '/' + S;
+    if (tiles[key]) return tiles[key];
+    const f = field(res);
+    if (!f) return null;
+    const c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), cell = S / res;
+    g.fillStyle = INK; g.beginPath();
+    f.forEach((v, i) => {
+      if (!v) return;
+      const x = (i % res + .5) * cell, y = (Math.floor(i / res) + .5) * cell, r = v * cell * .5;
+      g.moveTo(x + r, y); g.arc(x, y, r, 0, 7);
+    });
+    g.fill();
+    return tiles[key] = c;
+  }
+  function paintGatePortrait() {
+    const portrait = $('#storyPortrait'), S = 320;
+    if (!portrait || !photo.naturalWidth) return;
+    portrait.width = portrait.height = S;
+    const dots = tile(128, S);
+    if (dots) portrait.getContext('2d').drawImage(dots, 0, 0);
+  }
+
+  /* ---- fighters: a jointed skeleton drawn as thick round strokes. Angles are degrees from straight down, + is forward ---- */
+  const POSE = {
+    idle:  { torso: 6,   fu: 55,  fl: 130, bu: 25,  bl: 110, ft: 22, fs: -6,  bt: -20, bs: -28 },
+    walkA: { torso: 8,   fu: 30,  fl: 80,  bu: -30, bl: 10,  ft: 28, fs: 10,  bt: -24, bs: -50 },
+    walkB: { torso: 8,   fu: -25, fl: 15,  bu: 30,  bl: 80,  ft: -22, fs: -48, bt: 26, bs: 8 },
+    punch: { torso: 18,  fu: 88,  fl: 90,  bu: -20, bl: 80,  ft: 38, fs: -4,  bt: -30, bs: -40 },
+    kick:  { torso: -14, fu: 40,  fl: 110, bu: -30, bl: 40,  ft: 95, fs: 90,  bt: -6,  bs: -14 },
+    upper: { torso: 4,   fu: 130, fl: 165, bu: -25, bl: 60,  ft: 30, fs: -10, bt: -24, bs: -34 },
+    hit:   { torso: -22, fu: -35, fl: -5,  bu: -55, bl: -20, ft: 14, fs: -12, bt: -26, bs: -42 },
+    win:   { torso: 0,   fu: 165, fl: 172, bu: -18, bl: 50,  ft: 10, fs: -2,  bt: -10, bs: -10 },
+    stand: { torso: 0,   fu: 12,  fl: 30,  bu: -8,  bl: 8,   ft: 7,  fs: -2,  bt: -7,  bs: -7 },
+  };
+  const mixPose = (a, b, q) => { const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], q); return o; };
+  const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  function fighter(c, x, gy, h, p, dir, o = {}) {
+    const T = .31 * h, A = .155 * h, L = .225 * h, r = .072 * h, color = o.color || BLACK;
+    const reach = (t, s) => Math.cos(t * RAD) * L + Math.cos(s * RAD) * L;
+    const hipY = gy - Math.max(reach(p.ft, p.fs), reach(p.bt, p.bs)), tr = p.torso * RAD;
+    const sx = x + Math.sin(tr) * T * dir, sy = hipY - Math.cos(tr) * T;
+    c.strokeStyle = c.fillStyle = color; c.lineCap = c.lineJoin = 'round';
+    const chain = (x0, y0, a, b, len, w) => {
+      const x1 = x0 + Math.sin(a * RAD) * len * dir, y1 = y0 + Math.cos(a * RAD) * len, x2 = x1 + Math.sin(b * RAD) * len * dir, y2 = y1 + Math.cos(b * RAD) * len;
+      c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      return [x2, y2];
+    };
+    chain(x, hipY, p.bt, p.bs, L, .07 * h); chain(sx, sy, p.bu, p.bl, A, .048 * h);
+    c.lineWidth = .125 * h; c.beginPath(); c.moveTo(x, hipY); c.lineTo(sx, sy); c.stroke();
+    chain(x, hipY, p.ft, p.fs, L, .075 * h);
+    const hand = chain(sx, sy, p.fu, p.fl, A, .052 * h);
+    const hx = sx + Math.sin(tr) * r * 1.35 * dir, hy = sy - Math.cos(tr) * r * 1.35;
+    c.beginPath(); c.arc(hx, hy, r, 0, 7); c.fill();
+    if (o.hero) { // swept hair and round glasses, so the shadow still reads as Jaya
+      c.beginPath(); c.moveTo(hx - r * 1.05 * dir, hy + r * .1); c.quadraticCurveTo(hx - r * 1.2 * dir, hy - r * 1.5, hx + r * .5 * dir, hy - r * 1.35);
+      c.quadraticCurveTo(hx + r * 1.1 * dir, hy - r * 1.25, hx + r * .95 * dir, hy - r * .5); c.closePath(); c.fill();
+      c.strokeStyle = INK; c.lineWidth = Math.max(1.5, .009 * h);
+      c.beginPath(); c.arc(hx + r * .45 * dir, hy - r * .05, r * .3, 0, 7); c.stroke();
+      c.beginPath(); c.moveTo(hx + r * .15 * dir, hy - r * .05); c.lineTo(hx - r * .5 * dir, hy - r * .15); c.stroke();
+    }
+    if (o.tie) { c.fillStyle = INK; c.beginPath(); c.moveTo(sx - .012 * h, sy + .02 * h); c.lineTo(sx + .012 * h, sy + .02 * h); c.lineTo(sx, sy + .14 * h); c.fill(); }
+    if (o.clipboard) { c.fillStyle = INK; c.fillRect(hand[0] - .03 * h, hand[1] - .1 * h, .07 * h, .1 * h); }
+    if (o.braces) { c.fillStyle = INK; c.font = POSTER(r * 1.5); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('{ }', hx, hy); c.textBaseline = 'alphabetic'; }
+  }
+
+  /* ---- bosses: drawn with their feet at (0,0), facing left. s = { time, hit, ko } ---- */
+  const eyes = (c, x, y, gap, r, color = INK) => { c.fillStyle = color; [x - gap, x + gap].forEach(e => { c.beginPath(); c.arc(e, y, r, 0, 7); c.fill(); }); };
+  const BOSS = {
+    homework(c, h) {
+      const w = .62 * h;
+      c.strokeStyle = c.fillStyle = BLACK; c.lineCap = 'round';
+      c.lineWidth = .09 * h; c.beginPath(); c.moveTo(-w * .25, -.1 * h); c.lineTo(-w * .25, 0); c.moveTo(w * .25, -.1 * h); c.lineTo(w * .25, 0); c.stroke();
+      c.lineWidth = .06 * h; c.beginPath(); c.moveTo(-w * .45, -.55 * h); c.lineTo(-w * .85, -.75 * h); c.moveTo(w * .45, -.55 * h); c.lineTo(w * .85, -.4 * h); c.stroke();
+      rr(c, -w / 2, -h * .86, w, h * .78, h * .07); c.fill();
+      for (let i = 0; i < 5; i++) { // loose sheets sticking out of the pile
+        c.save(); c.translate(-w * .4 + i * w * .2, -h * .86 - (i % 2) * h * .02); c.rotate(-.3 + i * .15);
+        c.fillStyle = INK; c.fillRect(-.055 * h, -.11 * h, .11 * h, .14 * h);
+        c.fillStyle = BLACK; for (let l = 0; l < 3; l++) c.fillRect(-.04 * h, -.09 * h + l * .035 * h, .08 * h, .008 * h);
+        c.restore();
+      }
+      eyes(c, -w * .12, -.62 * h, .09 * h, .035 * h);
+      c.strokeStyle = INK; c.lineWidth = .012 * h; c.beginPath();
+      for (let i = 0; i <= 6; i++) c[i ? 'lineTo' : 'moveTo'](-w * .3 + i * w * .08, -.42 * h + (i % 2) * .035 * h);
+      c.stroke();
+    },
+    hydra(c, h, s) {
+      c.strokeStyle = c.fillStyle = BLACK; c.lineCap = 'round';
+      c.beginPath(); c.ellipse(0, -.2 * h, .32 * h, .2 * h, 0, 0, 7); c.fill();
+      c.lineWidth = .07 * h; c.beginPath(); c.moveTo(-.18 * h, -.1 * h); c.lineTo(-.2 * h, 0); c.moveTo(.18 * h, -.1 * h); c.lineTo(.2 * h, 0); c.stroke();
+      ['M', 'P', 'C'].forEach((m, i) => {
+        const k = i - 1, x = k * .3 * h + Math.sin(s.time + k) * .025 * h, y = -h * (.92 - Math.abs(k) * .13) + Math.cos(s.time * 1.3 + k) * .02 * h;
+        c.strokeStyle = c.fillStyle = BLACK; c.lineWidth = .07 * h; c.beginPath(); c.moveTo(k * .1 * h, -.28 * h); c.quadraticCurveTo(k * .3 * h, -.5 * h, x, y); c.stroke();
+        c.beginPath(); c.arc(x, y, .095 * h, 0, 7); c.fill();
+        c.fillStyle = INK; c.font = POSTER(.13 * h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m, x, y + .005 * h); c.textBaseline = 'alphabetic';
+      });
+    },
+    clock(c, h) {
+      const r = .34 * h, y = -.52 * h;
+      c.strokeStyle = c.fillStyle = BLACK; c.lineCap = 'round';
+      c.lineWidth = .06 * h; c.beginPath(); c.moveTo(-r * .4, y + r); c.lineTo(-r * .5, 0); c.moveTo(r * .4, y + r); c.lineTo(r * .5, 0);
+      c.moveTo(-r, y); c.lineTo(-r * 1.45, y + r * .55); c.moveTo(r, y); c.lineTo(r * 1.45, y - r * .3); c.stroke();
+      [-1, 1].forEach(k => { c.beginPath(); c.arc(k * r * .62, y - r * .98, r * .32, 0, 7); c.fill(); });
+      c.beginPath(); c.arc(0, y, r, 0, 7); c.fill();
+      c.fillStyle = INK; c.beginPath(); c.arc(0, y, r * .8, 0, 7); c.fill();
+      c.strokeStyle = BLACK; c.lineWidth = .025 * h;
+      c.beginPath(); c.moveTo(0, y); c.lineTo(0, y - r * .62); c.moveTo(0, y); c.lineTo(Math.sin(240 * RAD) * r * .42, y - Math.cos(240 * RAD) * r * .42); c.stroke(); // 8:00
+      c.fillStyle = BLACK; c.font = POSTER(.075 * h); c.textAlign = 'center'; c.fillText('8 AM', 0, y + r * .55);
+    },
+    mirror(c, h, s) {
+      if (s.ko > 0) { // the mirror shatters instead of falling over
+        for (let i = 0; i < 14; i++) {
+          const a = rnd(i * 5 + 1) * 7, d = s.ko * h * (.3 + rnd(i * 3 + 2) * .7), x = Math.cos(a) * d, y = -.5 * h + Math.sin(a) * d + s.ko * s.ko * h * .5, z = .05 * h;
+          c.fillStyle = i % 2 ? '#2a1c45' : INK; c.beginPath(); c.moveTo(x, y - z); c.lineTo(x + z, y + z); c.lineTo(x - z * .7, y + z * .4); c.fill();
+        }
+        return;
+      }
+      c.fillStyle = '#c9d8ea'; c.strokeStyle = BLACK; c.lineWidth = .045 * h;
+      c.beginPath(); c.ellipse(0, -.54 * h, .3 * h, .52 * h, 0, 0, 7); c.fill(); c.stroke();
+      fighter(c, 0, -.05 * h, .9 * h, s.atk > .3 ? POSE.punch : POSE.idle, -1, { color: '#2a1c45', hero: true });
+      c.strokeStyle = INK; c.lineWidth = .012 * h; c.beginPath(); c.moveTo(-.18 * h, -.85 * h); c.lineTo(-.08 * h, -.95 * h); c.stroke();
+    },
+    swarm(c, h, s) {
+      for (let i = 0; i < 16; i++) {
+        const a = i * 2.4 + s.time * .6, d = (.12 + rnd(i + 1) * .34) * h * (1 + s.ko * 1.4), x = Math.cos(a) * d, y = -.5 * h + Math.sin(a) * d * .85 + s.ko * s.ko * h * .6, r = (.035 + rnd(i * 2 + 3) * .03) * h;
+        c.fillStyle = BLACK; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+        c.fillStyle = INK; c.font = POSTER(r * 1.7); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(';', x, y); c.textBaseline = 'alphabetic';
+      }
+    },
+    horde(c, h, s) {
+      [-.42, -.1, .22, .5].forEach((x, i) => {
+        const z = .78 - (i % 2) * .08, bob = Math.sin(s.time * 1.6 + i) * .012 * h;
+        c.save(); c.translate(x * h, 0); c.rotate(s.ko * 1.35);
+        c.strokeStyle = c.fillStyle = BLACK; c.lineCap = 'round'; c.lineWidth = .04 * h;
+        c.beginPath(); c.moveTo(-.05 * h, -.14 * h); c.lineTo(-.06 * h, 0); c.moveTo(.05 * h, -.14 * h); c.lineTo(.06 * h, 0); c.stroke();
+        c.fillRect(-.13 * h, -z * h + bob, .26 * h, (z - .12) * h);
+        c.fillStyle = INK; c.fillRect(-.1 * h, (.05 - z) * h + bob, .2 * h, .15 * h);
+        c.fillStyle = BLACK; c.font = POSTER(.058 * h); c.textAlign = 'center'; c.fillText('JUST USE', 0, (.115 - z) * h + bob); c.fillText('512', 0, (.18 - z) * h + bob);
+        c.restore();
+      });
+    },
+    ninja(c, h, s) { fighter(c, 0, 0, h, s.atk > .3 ? POSE.kick : s.hit > .1 ? POSE.hit : POSE.idle, -1, { braces: true }); },
+    ghost(c, h, s) {
+      const y = -.62 * h + Math.sin(s.time) * .025 * h, w = .34 * h;
+      c.fillStyle = BLACK; c.beginPath(); c.arc(0, y, w, Math.PI, 0); c.lineTo(w, y + .42 * h);
+      for (let i = 0; i <= 6; i++) c.quadraticCurveTo(w - (i + .5) * w / 3.5, y + .42 * h + (i % 2 ? -.1 : .1) * h + Math.sin(s.time + i) * .012 * h, w - (i + 1) * w / 3.5, y + .42 * h);
+      c.closePath(); c.fill();
+      eyes(c, 0, y - .07 * h, .1 * h, .035 * h, GREEN);
+      c.fillStyle = INK; c.beginPath(); c.arc(0, y + .05 * h, .15 * h, 0, Math.PI); c.closePath(); c.fill();
+      c.fillStyle = BLACK; for (let i = -2; i <= 2; i++) c.fillRect(i * .05 * h - .004 * h, y + .05 * h, .008 * h, .16 * h);
+      c.fillStyle = BLACK; c.font = POSTER(.16 * h); c.textAlign = 'center';
+      [[-.45, -.85], [.45, -.95], [-.52, -.45]].forEach(([x, q], i) => c.fillText('?', x * h, (q + Math.sin(s.time + i) * .02) * h));
+    },
+    bug(c, h) {
+      const y = -.34 * h;
+      c.strokeStyle = c.fillStyle = BLACK; c.lineCap = 'round'; c.lineWidth = .035 * h;
+      for (let i = 0; i < 3; i++) { const x = (-.28 + i * .28) * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x - .1 * h, y - .02 * h); c.lineTo(x - .14 * h, 0); c.moveTo(x, y); c.lineTo(x + .1 * h, y - .02 * h); c.lineTo(x + .14 * h, 0); c.stroke(); }
+      c.beginPath(); c.moveTo(-.5 * h, y - .08 * h); c.quadraticCurveTo(-.66 * h, -.72 * h, -.82 * h, -.74 * h); c.moveTo(-.46 * h, y - .1 * h); c.quadraticCurveTo(-.52 * h, -.8 * h, -.62 * h, -.86 * h); c.stroke();
+      c.beginPath(); c.ellipse(.03 * h, y, .42 * h, .25 * h, 0, 0, 7); c.fill();
+      c.beginPath(); c.arc(-.42 * h, y, .13 * h, 0, 7); c.fill();
+      eyes(c, -.47 * h, y - .03 * h, .04 * h, .025 * h, RED);
+      c.fillStyle = INK; c.beginPath(); c.arc(.05 * h, y, .15 * h, 0, 7); c.fill();
+      c.fillStyle = BLACK; c.font = POSTER(.09 * h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('5:00', .05 * h, y); c.textBaseline = 'alphabetic';
+    },
+  };
+
+  /* ---- the card: scene 0 is the title, scene 10 the finale. weapons[] are real résumé items ---- */
+  const ROUNDS = [null,
+    { tag: 'ROUND 1', name: 'HOMEWORK MONSTER', draw: BOSS.homework, taunt: "Your dog can't help you now.", weapons: ['SHOWING UP', 'DOING THE WORK', 'NO EXCUSES'], counter: 'RED PEN!', result: '100%' },
+    { tag: 'ROUND 2', name: 'M.P.C. HYDRA', draw: BOSS.hydra, taunt: 'Solve for X. All of them.', weapons: ['MATHS!', 'PHYSICS!', 'CHEMISTRY!'], counter: 'SURPRISE TEST!', result: '91%' },
+    { tag: 'ROUND 3', name: 'THE 8 AM LECTURE', draw: BOSS.clock, taunt: 'Attendance is mandatory.', weapons: ['OPERATING SYSTEMS', 'COMPUTER NETWORKS', 'MACHINE LEARNING'], counter: '-1 HOUR OF SLEEP', result: 'CGPA 8.1/10' },
+    { tag: 'ROUND 4', name: 'OVERFIT, THE MIRROR DEMON', draw: BOSS.mirror, selfKo: true, taunt: 'I scored 100% on training!', weapons: ['CNN-VGG16', 'F1-SCORE', 'CONFUSION MATRIX'], counter: 'SAME MOVE, AGAIN!', result: '99%', sub: 'ON THE EVALUATED DATASET' },
+    { tag: 'ROUND 5', name: 'SYNTAX ERROR SWARM', draw: BOSS.swarm, selfKo: true, taunt: 'Missing semicolon, peasant.', weapons: ['SYNTAX VALIDATION', 'ERROR HANDLING', 'LIVE PREVIEWS'], counter: 'UNEXPECTED TOKEN!', result: 'PROMPT-TO-UI' },
+    { tag: 'ROUND 6', name: 'BAD CHUNK HORDE', draw: BOSS.horde, selfKo: true, taunt: 'Just use 512. Everyone does.', weapons: ['RECALL@K', 'MRR', 'NDCG'], counter: 'COPIED FROM A TUTORIAL!', result: '27 CONFIGS MEASURED' },
+    { tag: 'ROUND 7', name: 'MALFORMED JSON NINJA', draw: BOSS.ninja, lift: .05, taunt: '{"oops":', weapons: ['JSON-SCHEMA VALIDATION', 'RETRY HANDLING', 'STRUCTURED OUTPUTS'], counter: 'TRAILING COMMA!', result: '14 ENDPOINTS' },
+    { tag: 'ROUND 8', name: 'THE HALLUCINATOR', draw: BOSS.ghost, taunt: 'Trust me. I made that up.', weapons: ['DOCUMENT CHUNKING', 'EMBEDDINGS', 'VECTOR SEARCH'], counter: 'FAKE CITATION!', result: 'SOURCE: ACTUAL DOCS' },
+    { tag: 'ROUND 9', name: 'PROD BUG, FRIDAY 5 PM', draw: BOSS.bug, flip: true, taunt: 'Did you have weekend plans?', weapons: ['RETRIES', 'EXCEPTION HANDLING', 'MONITORING'], counter: 'LATENCY SPIKE!', result: 'WEEKEND SAVED', sub: 'PROBABLY' },
+  ];
+  const WEIGHT = [.15, .8, 1, 1, 1, .8, .8, .8, 1, 1, .8], TOTAL = WEIGHT.reduce((a, b) => a + b), LAST = WEIGHT.length - 1;
+  const ORDER = ['h', 'h', 'b', 'h'], ATTACK = [POSE.punch, POSE.kick, null, POSE.upper];
+
+  /* ---- backdrops: misty gradient, far ridge, one prop per chapter, black ground. Cached per scene and size ---- */
+  const THEME = [
+    ['#d9542a', '#f29b45', '#ffd98a', '#a84a24', '#5a2412'], ['#f6a04d', '#f7c98a', '#ffe6bd', '#c9814a', '#6b3a22'],
+    ['#1f6f6b', '#7bbfa9', '#dff0d4', '#4f9284', '#1f4f4a'], ['#3b2a78', '#9a6fb0', '#f2c3a8', '#7a5a96', '#33245e'],
+    ['#0f3a5c', '#4f9fc2', '#d6f0f2', '#3b7da0', '#123650'], ['#2a1b3d', '#a0522d', '#f1a35c', '#7a4a35', '#2c1a2a'],
+    ['#1e3a5f', '#5f8fb0', '#f0dcb4', '#476f8c', '#1b3047'], ['#3d1f4f', '#b0568a', '#f8c8a0', '#84466f', '#301a3f'],
+    ['#3c2c55', '#7c7a9a', '#cfe0b8', '#6d6a85', '#332a4a'], ['#5c0f1c', '#c9382f', '#ffb27a', '#8c2a26', '#3a0c14'],
+    ['#f0b64d', '#fbe3a8', '#fff7e0', '#d9a85a', '#7a5a2a'],
+  ];
+  function sign(c, s, x, y, size, color) { c.font = POSTER(size); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = color; c.fillText(s, x, y); c.textBaseline = 'alphabetic'; }
+  const PROPS = [null,
+    (c, W, g, u, n, sky) => { // KKR Gowtham
+      const w = Math.min(W * .62, u * 62), h = g * .42, x = W / 2 - w / 2, y = g - h;
+      c.fillStyle = n; c.fillRect(x, y, w, h);
+      for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) if (i !== 3) { c.fillStyle = sky; c.fillRect(x + w * (.05 + i * .135), y + h * (.36 + j * .32), w * .07, h * .17); }
+      sign(c, 'KKR GOWTHAM', W / 2, y + h * .17, Math.min(h * .2, w * .095), sky);
+    },
+    (c, W, g, u, n, sky) => { // ARKA: a chalkboard on posts
+      const w = Math.min(W * .66, u * 66), h = g * .36, x = W / 2 - w / 2, y = g * .48;
+      c.fillStyle = n; c.fillRect(x + w * .1, y, u * 1.2, g - y); c.fillRect(x + w * .88, y, u * 1.2, g - y); c.fillRect(x, y, w, h);
+      sign(c, 'ARKA JUNIOR COLLEGE', W / 2, y + h * .2, Math.min(h * .15, w * .06), sky);
+      ['E = mc²', 'F = ma', 'H₂O', 'PV = nRT'].forEach((s, i) => sign(c, s, x + w * (.2 + i * .2), y + h * (.55 + (i % 2) * .22), Math.min(h * .13, w * .05), sky));
+    },
+    (c, W, g, u, n, sky) => { // SRM gate
+      const w = Math.min(W * .72, u * 72), h = g * .56, x = W / 2 - w / 2, y = g - h, p = w * .09;
+      c.fillStyle = n; c.fillRect(x, y, w, h * .24); c.fillRect(x, y, p, h); c.fillRect(x + w - p, y, p, h);
+      sign(c, 'SRM UNIVERSITY–AP', W / 2, y + h * .12, Math.min(h * .13, w * .07), sky);
+    },
+    (c, W, g, u, n, sky) => { // research lab: MRI ring and a confusion matrix with a lit diagonal
+      const r = Math.min(g * .24, W * .16), m = Math.min(g * .4, W * .3), mx = W / 2 - m / 2, my = g * .2, cell = m / 8;
+      c.strokeStyle = n; c.lineWidth = r * .42; c.beginPath(); c.arc(W * .14, g - r * 1.1, r, 0, 7); c.stroke();
+      for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) { c.fillStyle = a === b ? GREEN : n; c.fillRect(mx + b * cell + 1, my + a * cell + 1, cell - 2, cell - 2); }
+    },
+    (c, W, g, u, n, sky) => { // Prompt-to-UI: a giant generated interface
+      const w = Math.min(W * .6, u * 60), h = g * .5, x = W / 2 - w / 2, y = g * .28;
+      c.fillStyle = n; c.fillRect(x, y, w, h); c.fillStyle = sky; c.fillRect(x + w * .05, y + h * .12, w * .9, h * .1); c.fillRect(x + w * .05, y + h * .34, w * .55, h * .12); c.fillRect(x + w * .05, y + h * .54, w * .55, h * .12); c.fillRect(x + w * .05, y + h * .74, w * .28, h * .12);
+    },
+    (c, W, g, u, n, sky) => { // job board wall
+      const cols = W < g * 1.2 ? 4 : 7, cw = W * .86 / cols;
+      for (let i = 0; i < cols; i++) for (let j = 0; j < 3; j++) { c.fillStyle = n; c.fillRect(W * .07 + i * cw + cw * .08, g * .24 + j * g * .17, cw * .84, g * .14); c.fillStyle = sky; c.fillRect(W * .07 + i * cw + cw * .18, g * .27 + j * g * .17, cw * .5, g * .018); }
+    },
+    (c, W, g, u, n) => { sign(c, '{ }', W / 2, g * .55, Math.min(g * .7, W * .5), n); },
+    (c, W, g, u, n, sky) => { // floating documents in the fog
+      for (let i = 0; i < 7; i++) { const x = W * (.08 + rnd(i * 4 + 1) * .84), y = g * (.25 + rnd(i * 9 + 2) * .4), w = u * 7; c.save(); c.translate(x, y); c.rotate(rnd(i + 5) - .5); c.fillStyle = n; c.fillRect(-w / 2, -w * .65, w, w * 1.3); c.fillStyle = sky; for (let l = 0; l < 4; l++) c.fillRect(-w * .35, -w * .45 + l * w * .25, w * .7, w * .06); c.restore(); }
+    },
+    (c, W, g, u, n, sky) => { // office skyline, the clock reads Friday 5 PM
+      c.fillStyle = n; for (let i = 0; i < 14; i++) { const w = W / 14, h = g * (.25 + rnd(i * 7 + 3) * .35); c.fillRect(i * w, g - h, w + 1, h); }
+      const r = Math.min(g * .13, W * .1); c.beginPath(); c.arc(W / 2, g * .24, r, 0, 7); c.fill();
+      sign(c, 'FRI 5:00', W / 2, g * .24, r * .62, sky);
+    },
+    null,
+  ];
+  let bgs = {};
+  function backdrop(i, W, H, g) {
+    const key = i + '/' + W + '/' + H;
+    if (bgs[key]) return bgs[key];
+    const b = document.createElement('canvas'); b.width = W; b.height = H;
+    const c = b.getContext('2d'), [top, mid, low, far, near] = THEME[i], u = Math.min(W, H) / 100, sky = c.createLinearGradient(0, 0, 0, g);
+    sky.addColorStop(0, top); sky.addColorStop(.55, mid); sky.addColorStop(1, low);
+    c.fillStyle = sky; c.fillRect(0, 0, W, g);
+    const sun = c.createRadialGradient(W * .68, g * .42, 0, W * .68, g * .42, g * .55);
+    sun.addColorStop(0, 'rgba(255,245,215,.85)'); sun.addColorStop(.25, 'rgba(255,240,200,.35)'); sun.addColorStop(1, 'rgba(255,240,200,0)');
+    c.fillStyle = sun; c.fillRect(0, 0, W, g);
+    c.fillStyle = far; c.beginPath(); c.moveTo(0, g);
+    for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, g * (.72 - Math.sin(x * .004 + i) * .1 - Math.sin(x * .013 + i * 2) * .035));
+    c.lineTo(W, g); c.fill();
+    const mist = c.createLinearGradient(0, g * .55, 0, g);
+    mist.addColorStop(0, 'rgba(255,255,255,0)'); mist.addColorStop(1, 'rgba(255,255,255,.3)');
+    c.fillStyle = mist; c.fillRect(0, g * .55, W, g * .45);
+    if (PROPS[i]) PROPS[i](c, W, g, u, near, low);
+    c.fillStyle = BLACK; c.fillRect(0, g, W, H - g);
+    for (let x = 0; x < W; x += u * 1.6) c.fillRect(x, g - rnd(x | 0) * u * 1.3, u * .5, u * 2); // grass along the ground line
+    return bgs[key] = b;
+  }
+
+  /* ---- text ---- */
+  function shout(c, s, x, y, size, color, W) {
+    c.font = POSTER(size);
+    const m = c.measureText(s).width, fit = m > W * .92 ? size * W * .92 / m : size;
+    c.font = POSTER(fit); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.lineWidth = fit * .14; c.strokeStyle = BLACK; c.strokeText(s, x, y);
+    c.fillStyle = color; c.fillText(s, x, y); c.textBaseline = 'alphabetic';
+  }
+  function bubble(c, s, x, y, W, u, side) {
+    const size = Math.max(u * 2.6, 13), pad = size * .7, maxW = Math.min(W * .56, size * 20);
+    c.font = `700 ${size}px Figtree, system-ui, sans-serif`;
+    const lines = []; let cur = '';
+    s.split(' ').forEach(w => { const t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    lines.push(cur);
+    const w = Math.max(...lines.map(l => c.measureText(l).width)) + pad * 2, h = lines.length * size * 1.3 + pad * 1.4, bx = clamp(x - w / 2, u * 2, W - w - u * 2), by = y - h;
+    c.fillStyle = INK; c.strokeStyle = BLACK; c.lineWidth = Math.max(2, u * .35);
+    rr(c, bx, by, w, h, size * .5); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(x - size * .5, by + h - 1); c.lineTo(x + size * .5, by + h - 1); c.lineTo(x + side * size * .4, by + h + size * .9); c.closePath(); c.fill();
+    c.fillStyle = BLACK; c.textAlign = 'left'; c.textBaseline = 'top';
+    lines.forEach((l, k) => c.fillText(l, bx + pad, by + pad * .7 + k * size * 1.3));
+    c.textBaseline = 'alphabetic';
+  }
+  function hpBar(c, x, y, w, h, hp, color, name, alignRight, u) {
+    c.fillStyle = BLACK; c.fillRect(x - 2, y - 2, w + 4, h + 4);
+    c.fillStyle = '#3a1016'; c.fillRect(x, y, w, h);
+    const f = w * hp; c.fillStyle = color; c.fillRect(alignRight ? x + w - f : x, y, f, h);
+    c.font = POSTER(Math.max(u * 3, 15)); c.textAlign = alignRight ? 'right' : 'left'; c.textBaseline = 'top'; c.lineJoin = 'round'; c.lineWidth = Math.max(3, u * .6); c.strokeStyle = BLACK; c.fillStyle = INK;
+    c.strokeText(name, alignRight ? x + w : x, y + h + u * .5); c.fillText(name, alignRight ? x + w : x, y + h + u * .5); c.textBaseline = 'alphabetic';
+  }
+  function star(c, x, y, r, color) { c.fillStyle = color; c.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, d = i % 2 ? r * .42 : r; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * d, y + Math.sin(a) * d); } c.fill(); }
+
+  /* ---- the hero is drawn off-screen so dots earned from each win can be masked onto the silhouette ---- */
+  const off = document.createElement('canvas'), oc = off.getContext('2d'), patterns = {};
+  function dotPattern(level, h) {
+    const cell = Math.max(5, Math.round(h * .022)), key = level + '/' + cell;
+    if (patterns[key]) return patterns[key];
+    const t = document.createElement('canvas'); t.width = t.height = cell;
+    const g = t.getContext('2d'); g.fillStyle = INK; g.beginPath(); g.arc(cell / 2, cell / 2, cell * .5 * Math.min(.95, .22 + level * .08), 0, 7); g.fill();
+    return patterns[key] = oc.createPattern(t, 'repeat');
+  }
+  function hero(d, x, gy, h, pose, level, W, H) {
+    if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
+    const bx = Math.max(0, Math.round(x - h)), by = Math.max(0, Math.round(gy - h * 1.25)), bw = Math.min(W - bx, Math.round(h * 2)), bh = Math.min(H - by, Math.round(h * 1.3));
+    if (bw <= 0 || bh <= 0) return;
+    oc.clearRect(bx, by, bw, bh);
+    fighter(oc, x, gy, h, pose, 1, { hero: true });
+    if (level > 0) { oc.globalCompositeOperation = 'source-atop'; oc.fillStyle = dotPattern(level, h); oc.fillRect(bx, by, bw, bh); oc.globalCompositeOperation = 'source-over'; }
+    d.drawImage(off, bx, by, bw, bh, bx, by, bw, bh);
+  }
+
+  /* ---- the full name: fits a box ---- */
+  let sheets = {};
+  function nameSheet(w, h, color) {
+    const key = w + '/' + h + color;
+    if (sheets[key]) return sheets[key];
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), wide = w / h > 1.6, lines = wide ? ['JAYA HAREESWAR', 'REDDY GUDISA'] : ['JAYA', 'HAREESWAR', 'REDDY', 'GUDISA'];
+    g.font = POSTER(100);
+    const m = lines.map(s => g.measureText(s)), maxW = Math.max(...m.map(x => x.width));
+    // wide box: two lines at one size. Tall box: each line justified to the full width, poster style.
+    const sizes = m.map(x => (wide ? w / maxW : w / x.width) * 100), asc = sizes.map((s, i) => s * m[i].actualBoundingBoxAscent / 100);
+    const scale = Math.min(1, h / (asc.reduce((a, b) => a + b) + (lines.length - 1) * w * .025));
+    let y = 0;
+    g.fillStyle = color;
+    lines.forEach((s, i) => { y += asc[i] * scale; g.font = POSTER(sizes[i] * scale); g.fillText(s, 0, y); y += w * .025 * scale; });
+    return sheets[key] = c;
+  }
+
+  /* ---- one frame: draws scene i at progress t. Used by the scroll player and by the still storyboard ---- */
+  function render(d, W, H, i, t, unit) {
+    const g = Math.round(H * (W < H ? .72 : .62)), u = Math.min(W, H) / 100, F = Math.min(g * .62, W * .4), bar = Math.round(unit * 60), gut = Math.round(Math.max(16 * unit, W * .04));
+    d.drawImage(backdrop(i, W, H, g), 0, 0);
+
+    if (i === 0) {
+      const top = bar, boxH = Math.round(g * (W < H ? .72 : .66)) - top;
+      d.drawImage(nameSheet(W - gut * 2, boxH, BLACK), gut, top);
+      hero(d, W * .84, g, g * .3, POSE.idle, 0, W, H);
+      shout(d, 'JAYA vs EVERYTHING', W * .42, g - u * 6, Math.min(u * 7, W * .07), GOLD, W * .8);
+      return;
+    }
+    if (i === LAST) return finale(d, W, H, g, u, F, t, bar, gut);
+
+    const r = ROUNDS[i], heroBase = W * .22, bossBase = W * .72;
+    const f = seg(t, .3, .72) * ORDER.length, k = Math.min(ORDER.length - 1, Math.floor(f)), q = f - k, fighting = t >= .3 && t < .72;
+    let heroHits = 0, counterHit = false;
+    ORDER.forEach((who, n) => { if (n < k || (n === k && q > .5) || t >= .72) { if (who === 'h') heroHits++; else counterHit = true; } });
+    const reachIn = q < .35 ? ease(q / .35) : q < .6 ? 1 : ease((1 - q) / .4), heroTurn = fighting && ORDER[k] === 'h', bossTurn = fighting && ORDER[k] === 'b';
+    const contact = fighting && q > .45 && q < .82, impact = contact ? Math.sin(seg(q, .45, .82) * Math.PI) : 0;
+    const walkIn = 1 - ease(seg(t, 0, .1));
+    let hx = heroBase - walkIn * W * .4, bx = bossBase + walkIn * W * .4;
+    if (heroTurn) { hx = lerp(heroBase, bossBase - F * .52, reachIn); bx += impact * F * .1; }
+    if (bossTurn) { bx = lerp(bossBase, heroBase + F * .52, reachIn); hx -= impact * F * .1; }
+
+    let pose = POSE.idle;
+    if (walkIn > 0) pose = Math.floor(t * 70) % 2 ? POSE.walkA : POSE.walkB;
+    if (heroTurn) pose = mixPose(POSE.idle, ATTACK[k], seg(q, .2, .4) * (1 - seg(q, .6, .85)));
+    if (bossTurn && contact) pose = mixPose(POSE.idle, POSE.hit, impact);
+    const ko = ease(seg(t, .72, .82));
+    if (t > .8) pose = mixPose(POSE.idle, POSE.win, ease(seg(t, .8, .88)));
+    const level = i - 1 + (t > .82 ? 1 : 0), bossLevel = 1 - heroHits / 3;
+
+    const shake = contact ? Math.sin(t * 900) * impact * u * .7 : 0;
+    d.save(); d.translate(shake, 0);
+    const s = { time: t * 24, hit: heroTurn ? impact : 0, ko, atk: bossTurn ? reachIn : 0 };
+    d.save(); d.beginPath(); d.rect(-W, 0, W * 3, g); d.clip(); // shards and falling bosses never cover the caption
+    d.translate(bx - ko * F * .35, g);
+    if (r.flip) { d.translate(0, -F * .34); d.scale(1, lerp(1, -1, ko)); d.translate(0, F * .34); } // legs in the air
+    else if (!r.selfKo) { d.translate(0, -ko * F * (r.lift ?? .3)); d.rotate(ko * 1.38 + s.hit * .16); }
+    r.draw(d, F, s); d.restore();
+    hero(d, hx, g, F, pose, level, W, H);
+    if (contact) star(d, heroTurn ? bx - F * .2 : hx + F * .2, g - F * .62, F * (.1 + impact * .1), heroTurn ? GOLD : RED);
+    d.restore();
+
+    const hpY = bar + u * .5, hpH = Math.max(u * 1.8, 10), hpW = W * .4;
+    hpBar(d, gut, hpY, hpW, hpH, counterHit ? .72 : 1, GOLD, 'JAYA', false, u);
+    hpBar(d, W - gut - hpW, hpY, hpW, hpH, clamp(bossLevel), RED, r.name, true, u);
+
+    const bigS = Math.min(u * 15, W * .16), bigY = hpY + hpH + Math.max(u * 3.2, 16 * unit) + bigS * .55;
+    if (t < .14) shout(d, r.tag, W / 2, bigY, bigS, INK, W);
+    if (t >= .14 && t < .3) bubble(d, r.taunt, bx, g - F * 1.08, W, u, -.6);
+    if (t >= .26 && t < .32) shout(d, 'FIGHT!', W / 2, bigY, bigS, GOLD, W);
+    if (heroTurn && q > .42) shout(d, r.weapons[[0, 1, null, 2][k]], W / 2, bigY, Math.min(u * 8, W * .09), GOLD, W);
+    if (bossTurn && q > .42) shout(d, r.counter, W / 2, bigY, Math.min(u * 8, W * .09), RED, W);
+    if (t >= .72) {
+      shout(d, 'K.O.', W / 2, bigY, bigS * lerp(1.6, 1, ease(seg(t, .72, .76))), GOLD, W);
+      if (t > .78) shout(d, r.result, W / 2, bigY + bigS * .95, Math.min(u * 10, W * .11), INK, W);
+      if (t > .82 && r.sub) shout(d, r.sub, W / 2, bigY + bigS * 1.6, Math.min(u * 4.5, W * .05), INK, W);
+    }
+  }
+
+  function finale(d, W, H, g, u, F, t, bar, gut) {
+    const walk = 1 - ease(seg(t, .04, .16)), rx = W * .72 + walk * W * .5, hx = W * .28;
+    const fade = seg(t, .48, .6);
+    if (fade < 1) {
+      hero(d, hx, g, F, POSE.idle, 9, W, H);
+      fighter(d, rx, g, F, walk > 0 ? (Math.floor(t * 70) % 2 ? POSE.walkA : POSE.walkB) : POSE.stand, -1, { tie: true, clipboard: true });
+      if (t < .1) shout(d, 'FINAL ROUND', W / 2, g * .36, Math.min(u * 13, W * .13), INK, W);
+      if (t >= .1 && t < .18) shout(d, 'THE RECRUITER', W / 2, g * .36, Math.min(u * 13, W * .13), GOLD, W);
+      if (t >= .18 && t < .32) bubble(d, 'Where do you see yourself in 5 years?', rx, g - F * 1.08, W, u, -.6);
+      if (t >= .3 && t < .48) bubble(d, 'Honestly? On your team.', hx, g - F * 1.12, W, u, .6);
+    }
+    if (fade > 0) { d.globalAlpha = fade; d.fillStyle = DARK; d.fillRect(0, 0, W, H); d.globalAlpha = 1; }
+    if (t > .55) { // the shadow finishes rendering: dot density climbs, then the portrait and name lock in
+      const S = Math.round(Math.min(H * .62 - bar, W * (W < H ? .5 : .42))), top = Math.min(340, Math.floor(S / (2.8 * bar / 60))); // 2.8 CSS px per dot on any screen density
+      const steps = [32, 48, 64, 96, 128, 160, 192, top], n = Math.min(7, Math.floor(seg(t, .55, .72) * 8));
+      const tl = tile(Math.min(steps[n], top), S), nx = gut + S + gut;
+      if (tl) d.drawImage(tl, gut, bar);
+      if (t > .66) { d.globalAlpha = seg(t, .66, .72); d.drawImage(nameSheet(W - nx - gut, S, INK), nx, bar); d.globalAlpha = 1; }
+    }
+  }
+
+  /* ---- still storyboard for visitors who turned animation off ---- */
+  function paintBoard() {
+    const W = 960, H = 480;
+    $$('.st-board li').forEach((li, i) => {
+      if (i === 0) return;
+      const c = $('canvas', li) || li.insertBefore(Object.assign(document.createElement('canvas'), { width: W, height: H }), li.firstChild);
+      c.setAttribute('aria-hidden', 'true');
+      render(c.getContext('2d'), W, H, i, i === LAST ? 1 : .9, 1);
+    });
+  }
+
+  /* ---- scroll-driven player ---- */
+  const d = cv.getContext('2d');
+  let dpr = 1, cssW = 0, cssH = 0, dirty = false, shown = -1;
+  const req = () => { if (!dirty) { dirty = true; requestAnimationFrame(frame); } };
+  function size() {
+    cssW = stage.clientWidth; cssH = stage.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+    tiles = {}; sheets = {}; bgs = {};
+  }
+  function frame() {
+    dirty = false;
+    const r = story.getBoundingClientRect();
+    if (r.bottom <= 0 || !cssW) return;
+    const p = clamp((hudEl.offsetHeight - r.top) / (r.height - cssH)); // the stage sticks just under the header
+    let s = p * TOTAL, i = 0;
+    while (i < LAST && s >= WEIGHT[i]) { s -= WEIGHT[i]; i++; }
+    const t = clamp(s / WEIGHT[i]);
+    render(d, cv.width, cv.height, i, t, dpr);
+    const fadeIn = i > 0 ? 1 - seg(t, 0, .04) : 0, fadeOut = i < LAST ? seg(t, .96, 1) : 0, fade = Math.max(fadeIn, fadeOut);
+    if (fade > 0) { d.globalAlpha = fade; d.fillStyle = DARK; d.fillRect(0, 0, cv.width, cv.height); d.globalAlpha = 1; }
+
+    if (i !== shown) { shown = i; $('#stWhen').textContent = BEATS[i].when; $('#stLine').textContent = BEATS[i].line; $('#stRes').textContent = i === 0 ? 'SCROLL TO FIGHT' : i === LAST ? 'FINAL ROUND' : ROUNDS[i].tag + ' OF 9'; }
+    $('#stCap').hidden = i === LAST && t > .5; // no fade-out ghost behind the finale
+    $('#stCap').classList.toggle('on', i === 0 || (t > .04 && t < .96));
+    $('#stFinal').hidden = !(i === LAST && t > .72);
+  }
+
+  if (reduce) { Promise.all([document.fonts.load('100px Anton'), document.fonts.load('700 14px Figtree')]).finally(paintBoard); }
+  else {
+    story.classList.add('play');
+    size();
+    new ResizeObserver(() => { size(); req(); }).observe(stage);
+    addEventListener('scroll', req, { passive: true });
+    Promise.all([document.fonts.load('100px Anton'), document.fonts.load('700 14px Figtree')]).finally(() => { sheets = {}; bgs = {}; req(); });
+    req();
+  }
+}
+
+/* ---------- the story opens only when asked for ---------- */
+{
+  const story = $('#story'), gate = $('#storyGate'), toggle = $('#storyToggle');
+  function setStory(open) {
+    story.hidden = !open;
+    toggle.setAttribute('aria-expanded', open);
+    toggle.textContent = open ? 'Close the story' : '\u25B6 Play the story';
+    if (open) {
+      scrollTo({ top: story.getBoundingClientRect().top + scrollY - hudEl.offsetHeight, behavior: 'instant' });
+      $('#stSkip').focus({ preventScroll: true });
+    } else {
+      gate.scrollIntoView({ block: 'center', behavior: 'instant' });
+      toggle.focus({ preventScroll: true });
+    }
+  }
+  toggle.addEventListener('click', () => setStory(story.hidden));
+  $('#stSkip').addEventListener('click', e => { e.preventDefault(); setStory(false); });
+  $('#navStory').addEventListener('click', e => { e.preventDefault(); setStory(true); });
+}
+
+/* ---------- cheat code ---------- */
+const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let kp = 0;
+addEventListener('keydown', e => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  kp = k === KONAMI[kp] ? kp + 1 : (k === KONAMI[0] ? 1 : 0);
+  if (kp === KONAMI.length) {
+    kp = 0;
+    toast('CHEAT CODE ACCEPTED', 'Nice try. Coins only come from playing Ship It! Jaya is still available for hire, though.');
+    rain();
+  }
+});
+</script>
+</body>
+</html>
