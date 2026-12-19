@@ -1,59 +1,48 @@
-# jayahareeswarreddy.github.io
+# Jaya Hareeswar Reddy Gudisa
 
-My [AI engineering portfolio](https://jayahareeswarreddy.github.io/ai.html) features 12 projects, interactive architecture diagrams, benchmark comparisons and a portfolio assistant.
+I build AI agents, document retrieval systems and backend services. My [AI engineering portfolio](https://jayahareeswarreddy.github.io/ai.html) walks through 12 projects, including the design decisions, benchmarks and limitations behind each one.
 
-## Arcade edition (V1)
+[Explore the AI portfolio](https://jayahareeswarreddy.github.io/ai.html) · [Play the arcade homepage](https://jayahareeswarreddy.github.io/) · [Download my résumé](https://jayahareeswarreddy.github.io/resume.pdf)
 
-The arcade portfolio is the homepage. Existing links to arcade.html also work.
+## Three engineering questions
 
-**Live → [jayahareeswarreddy.github.io](https://jayahareeswarreddy.github.io/)**
+| Question | What I measured | Evidence |
+| --- | --- | --- |
+| Can an agent stop wasting tokens without interrupting normal work? | **TokenGuard** reduced token use by **84.1%** across seven scripted scenarios. The normal task still completed in five steps using 991 tokens. | [Benchmark report](https://github.com/jayahareeswarreddy/tokenguard/blob/main/benchmarks/results/results.md) |
+| Does splitting Python code at function and class boundaries improve search? | **RAG Eval** ranked the right passage first for **144 of 150** development questions, up from 129 with fixed windows. Both runs used BM25 and a 512-character target. | [Results for 27 configurations](https://github.com/jayahareeswarreddy/rag-eval/blob/main/backend/data/grid_results.json) |
+| How much can fine-tuning improve a small SQL model? | **NL2SQL** produced **15 more exact matches** after QLoRA fine-tuning, rising from 47 to 62 on 200 held-out questions. Execution agreement rose from 66.7% to 71.5% on 165 executable examples. | [Model card](https://github.com/jayahareeswarreddy/nl2sql/blob/main/MODEL_CARD.md) |
 
-Rather than the usual hero-plus-cards layout, the site borrows the vocabulary of a
-game: skills are **equipped inventory**, work history is a **quest log**, projects are
-**games**, and achievements are **trophies**. The framing is a joke that has to hold up
-under scrutiny, so every section still answers the question a recruiter actually came
-to ask — there is a plain-language ten-second summary pinned up front for anyone who
-would rather skip the theme entirely.
+## Explore the portfolio
 
-## How it is built
+In [Projects](https://jayahareeswarreddy.github.io/ai.html#projects), open **Case study** and select any step in the architecture diagram to see what it does. Each project links to its repository, demo or model where available.
 
-One file. `arcade.html` is 1,500-odd lines of hand-written HTML with the stylesheet and
-behaviour inlined — no framework, no bundler, no build step, no dependencies to
-install. GitHub Pages serves the file exactly as it sits in the repository.
+- **Data and collaboration** — ChangeStream and Collab Notes
+- **Developer tools** — Repo Explainer Agent, only-what-i-asked, break-the-loop and where-we-left-off
+- **Education and research** — Gradient Isles, FutureTrackAI and Brain Tumor Detection
 
-That constraint is deliberate. A portfolio that needs a toolchain to deploy is a
-portfolio that quietly rots when the toolchain moves on.
+[Skills](https://jayahareeswarreddy.github.io/ai.html#skills) links each skill group to a project. [Experience](https://jayahareeswarreddy.github.io/ai.html#experience) covers my work across both TaskWin entities, followed by [education and research](https://jayahareeswarreddy.github.io/ai.html#education) and [certifications](https://jayahareeswarreddy.github.io/ai.html#certifications).
 
-```
-arcade.html    markup, inline <style>, inline <script>
-jaya.jpg      portrait
-resume.pdf    downloadable CV
-```
+**Ask Jaya AI** answers questions about my work using a [curated profile](worker/src/profile.js). Try asking “How does TokenGuard detect a loop?” The [Cloudflare Worker](worker/src/index.js) sends questions to Groq and keeps the model API key on the server. Questions may be logged, so please leave out confidential information.
 
-## Interaction details
+## Run locally
 
-- **Canvas backdrops** drive the animated artwork behind several sections, driven by
-  `requestAnimationFrame`.
-- **`IntersectionObserver`** triggers section reveals on scroll instead of a scroll
-  listener, so nothing thrashes the main thread.
-- **`prefers-reduced-motion`** is honoured — the animation is decoration, and the site
-  is fully readable without it.
-- **`localStorage`** remembers small bits of visitor state between loads.
-- **A Konami code easter egg** is in there. Finding it is left as an exercise.
-- Typography is Anton, Figtree, Press Start 2P and VT323, loaded from Google Fonts with
-  `preconnect` so the arcade lettering does not arrive late.
-
-## Running it locally
+Both editions use HTML, CSS and vanilla JavaScript with no frontend build step. GitHub Pages serves the static files.
 
 ```bash
 git clone https://github.com/jayahareeswarreddy/jayahareeswarreddy.github.io.git
 cd jayahareeswarreddy.github.io
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open `http://localhost:8000/arcade.html`. Opening `arcade.html` straight from the filesystem
-works too; a server is only needed so `resume.pdf` resolves cleanly.
+| Edition | Local preview | Source |
+| --- | --- | --- |
+| AI engineering | [Open AI portfolio](http://127.0.0.1:8000/ai.html) | [ai.html](ai.html) |
+| Arcade homepage | [Open arcade portfolio](http://127.0.0.1:8000/) | [index.html](index.html) |
+
+The arcade edition remains the homepage so existing links keep working. [arcade.html](arcade.html) is a second copy for visitors who bookmarked that address.
+
+Port 8000 is allowed by the deployed chat service. Opening the AI page directly from disk switches the assistant to local keyword search. The contact form uses Web3Forms and sends real messages even during local previews.
 
 ## Contact
 
-[LinkedIn](https://www.linkedin.com/in/jayahareeswarreddy/) · [GitHub](https://github.com/jayahareeswarreddy)
+[LinkedIn](https://www.linkedin.com/in/jayahareeswarreddy/) · [GitHub](https://github.com/jayahareeswarreddy) · [Send a message](https://jayahareeswarreddy.github.io/ai.html#contact)
