@@ -86,6 +86,10 @@ form label{color:#c2d2eb;font-size:15px}button.primary:hover{color:white}button:
 .prompt{padding:8px 12px;margin:3px 2px 3px 0}
 #answers{max-height:32dvh;overflow:auto}#answers .question{color:white;background:#20365d;padding:8px 12px;border-radius:12px}
 #answers a{color:#92bcff;display:block}
+#answers .refs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+#answers .refs small{width:100%;font:11px monospace;letter-spacing:.08em;text-transform:uppercase;color:#a8b5cc}
+#answers .refs a{border:1px solid #395684;border-radius:7px;padding:6px 9px;font-size:13px;line-height:1.4;background:#10203a}
+#answers .refs a:hover,#answers .refs a:focus-visible{background:#20498a;color:white}
 #chat form{display:flex;gap:8px;margin-top:12px}#chat input{margin:0;min-width:0}
 .report ol li{padding:0;align-items:stretch;position:relative}
 .report ol li button{height:100%;width:100%;padding:16px 8px;border-radius:7px;border:0;font:inherit;overflow-wrap:anywhere}
@@ -348,6 +352,75 @@ ask.onclick=()=>toggleChat(chat.hidden)
 one('#closeChat').onclick=()=>toggleChat(false)
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!chat.hidden)toggleChat(false)})
 const historyAI=[]
+// Reference links are drawn from this page, never from generated URLs.
+const topics=[
+ ['experience','Experience',/task\s*win|employment|work experience|internship|current role/i],
+ ['education','Education',/education|university|degree|cgpa|b\.?tech|\bsrm\b/i],
+ ['certifications','Certifications',/certif|credential/i],
+ ['skills','Skills',/skills?|tech stack|technologies|programming languages/i],
+ ['contact','Contact',/contact|email|linkedin|reach (him|jaya)/i],
+ ['resume','Résumé PDF',/r[eé]sum[eé]|\bcv\b/i],
+ ['projects','All projects',/projects?|portfolio/i]
+]
+const projectTopics=[
+ /token[\s-]*guard|84\.1\s*%|looping agent/i,
+ /rag[\s-]*eval|\bbm25\b|96\s*%\s*top/i,
+ /nl[\s-]*2[\s-]*sql|text.to.sql|qlora|7\.5\s*(?:pts|percentage points)/i,
+ /change[\s-]*stream|debezium|change data capture/i,
+ /repo(?:sitory)?[\s-]*explainer/i,/collab[\s-]*notes/i,/gradient[\s-]*isles/i,
+ /only.what.i.asked/i,/break.the.loop/i,/where.we.left.off/i,
+ /future[\s-]*track/i,/brain tumou?r|\bvgg16\b/i
+]
+function matches(text){
+ return projectTopics.flatMap((re,i)=>re.test(text)?[one('#project-'+(i+1))]:[]).filter(Boolean)
+}
+function references(q,reply,line,offline=false){
+ const refs=document.createElement('span')
+ refs.className='refs'
+ const seen=new Set()
+ function add(label,href){
+  if(!href||seen.has(href))return
+  seen.add(href)
+  const a=document.createElement('a')
+  a.href=href
+  a.textContent=label+(href.startsWith('#')?' ↓':' ↗')
+  if(href.startsWith('#'))a.onclick=()=>{toggleChat(false);reveal(href)}
+  else{a.target='_blank';a.rel='noopener noreferrer'}
+  refs.append(a)
+ }
+ const projects=[...new Set([...matches(q),...matches(reply)])]
+ if(!projects.length&&/^(what about|how|what|where|can|show|give|link|source|demo|results)/i.test(q)&&/\b(it|its|this|that|repo|demo|results|links?|source)\b/i.test(q)&&!topics.some(t=>t[2].test(q))){
+  const last=historyAI.slice(-2).flatMap(m=>matches(m.content))
+  if(new Set(last).size===1)projects.push(last[0])
+ }
+ const text=q+' '+reply
+ for(const p of projects.slice(0,3)){
+  const name=p.querySelector('h3').textContent.trim()
+  add(name+' case study','#'+p.id)
+  const links=[...p.querySelectorAll('a[href^="https://"]')]
+  const repo=links.find(a=>a.hostname==='github.com'&&!a.pathname.includes('/blob/'))
+  const proof=links.find(a=>a.pathname.includes('/blob/'))
+  const demo=links.find(a=>a.hostname!=='github.com')
+  if(projects.length===1){
+   add('GitHub',repo?.href)
+   add(p.id==='project-3'?'Model card':'Benchmark results',proof?.href)
+   add('Live demo',demo?.href)
+  }else if(proof&&projects.length===2)add(name+' results',proof.href)
+ }
+ for(const [id,label,re] of topics){
+  if(id==='projects'&&projects.length&&projects.length<=3)continue
+  if(re.test(q)||(!projects.length&&re.test(reply))||id==='projects'&&projects.length>3)
+   add(label,id==='resume'?'resume.pdf':'#'+id)
+ }
+ if(!seen.size&&/github|repositories/i.test(text))add('GitHub',one('a[href^="https://github.com/jayahareeswarreddy"]')?.href)
+ if(!seen.size&&/jaya|background|who is|experience/i.test(text))add('Experience','#experience')
+ if(!seen.size&&offline)add('All projects','#projects')
+ if(!seen.size)return
+ const title=document.createElement('small')
+ title.textContent='Related references'
+ refs.prepend(title)
+ line.append(refs)
+}
 function searchPortfolio(q,line){
  const groups=[
  [/taskwin|experience|responsibilit|production|employ|current role/i,'#experience','At TaskWin, Jaya develops FastAPI services, builds internal document retrieval, connects LLM tools to APIs and monitors latency and token usage.'],
@@ -361,14 +434,10 @@ function searchPortfolio(q,line){
  ]
  const match=groups.find(([re])=>re.test(q))
  const words=q.toLowerCase().match(/[a-z0-9]{4,}/g)||[]
- const project=all('.project').find(p=>words.some(w=>p.querySelector('h3').textContent.toLowerCase().includes(w)))
+ const project=matches(q)[0]||all('.project').find(p=>words.some(w=>p.querySelector('h3').textContent.toLowerCase().includes(w)))
  const id=match?.[1]||(project?'#'+project.id:'#projects')
- const link=document.createElement('a')
- link.href=id;link.textContent=one(id+' h3')?.textContent||'View portfolio'
- if(!id.startsWith('#project-'))link.textContent=one(id+' h2').textContent
- link.onclick=()=>{toggleChat(false);reveal(id)}
  line.textContent=(online?'AI unavailable. ':'')+'Portfolio search · '+(match?.[2]||project?.querySelector('.overview>p').textContent||'Try a project name, TaskWin, education, skills or certifications.')
- line.append(link)
+ references(q,line.textContent,line,true)
 }
 all('.prompt').forEach(b=>b.onclick=()=>{input.value=b.textContent;one('#chat form').requestSubmit()})
 one('#chat form').onsubmit=async e=>{
@@ -387,7 +456,7 @@ one('#chat form').onsubmit=async e=>{
   if(!r.ok)throw Error()
   const {reply}=await r.json()
   if(typeof reply!=='string'||!reply.trim())throw Error()
-  line.textContent=reply;historyAI.push(msg,{role:'assistant',content:reply.slice(0,500)})
+  line.textContent=reply;references(q,reply,line);historyAI.push(msg,{role:'assistant',content:reply.slice(0,500)})
  }catch{searchPortfolio(q,line)}
  finally{controls.forEach(el=>el.disabled=false);answers.scrollTop=answers.scrollHeight;if(!chat.hidden)input.focus({preventScroll:true})}
 }
