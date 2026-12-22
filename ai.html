@@ -352,6 +352,17 @@ ask.onclick=()=>toggleChat(chat.hidden)
 one('#closeChat').onclick=()=>toggleChat(false)
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!chat.hidden)toggleChat(false)})
 const historyAI=[]
+// Match the entire turn so "Hi, what did Jaya build?" still reaches the AI.
+function smallTalk(question){
+ const text=question.toLowerCase().replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+ const greeting=/^(?:hi+|hey+|hello+|hiya|yo|good (?:morning|afternoon|evening))(?: (?:there|mate|buddy|jaya|luffy))?(?: |$)/
+ const rest=text.replace(greeting,'')
+ if(text&&!rest)return 'Hey! I’m Jaya’s AI assistant. What would you like to know about Jaya’s work?'
+ if(/^(?:how (?:are|r) (?:you|u)(?: doing)?|hows it going|whats up)(?: today| mate| buddy| luffy)?$/.test(rest))
+  return 'Doing great, thanks for asking! How can I help?'
+ if(/^(?:thanks|thank you|thx)(?: a lot| so much| mate| buddy)?$/.test(rest))return 'You’re welcome!'
+ if(/^(?:bye|goodbye|see you|see ya)$/.test(rest))return 'Thanks for stopping by. Take care!'
+}
 // Reference links are drawn from this page, never from generated URLs.
 const topics=[
  ['experience','Experience',/task\s*win|employment|work experience|internship|current role/i],
@@ -413,7 +424,7 @@ function references(q,reply,line,offline=false){
    add(label,id==='resume'?'resume.pdf':'#'+id)
  }
  if(!seen.size&&/github|repositories/i.test(text))add('GitHub',one('a[href^="https://github.com/jayahareeswarreddy"]')?.href)
- if(!seen.size&&/jaya|background|who is|experience/i.test(text))add('Experience','#experience')
+ if(!seen.size&&/\b(?:background|experience|career|who is jaya|tell me about jaya)\b/i.test(q))add('Experience','#experience')
  if(!seen.size&&offline)add('All projects','#projects')
  if(!seen.size)return
  const title=document.createElement('small')
@@ -450,6 +461,8 @@ one('#chat form').onsubmit=async e=>{
  const controls=all('#chat form button,.prompt,#chat input')
  controls.forEach(el=>el.disabled=true)
  try{
+  const local=smallTalk(q)
+  if(local){line.textContent=local;return}
   if(!online)return searchPortfolio(q,line)
   const msg={role:'user',content:q}
   const r=await fetch('https://jaya-portfolio-chat.jayahareeswar.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[...historyAI.slice(-10),msg]}),signal:AbortSignal.timeout(18000)})
