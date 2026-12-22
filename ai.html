@@ -126,8 +126,10 @@ header .pill{visibility:hidden}
 #ask[aria-expanded=false]:is(:focus-visible,:hover) span{visibility:visible}
 #chat{bottom:92px}
 @media(max-width:900px){#ask{width:44px;height:44px;top:14px}#chat{bottom:auto}}
+#scroll-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:101;pointer-events:none;background:#508bff;transform:scaleX(0);transform-origin:left center}
 </style></head>
 <body id="top">
+<div id="scroll-progress" aria-hidden="true"></div>
 <header><a class="brand" href="#top"><svg viewBox="0 0 40 36" fill="#528cff" aria-hidden="true"><path d="M0 30L14 4h8L8 30zm12 0L26 4h8L20 30zm12 0 8-15 7 15z"/></svg>Jaya.</a>
 <nav><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#certifications">Certifications</a><a href="#contact">Contact</a></nav>
 <a class="pill" href="https://github.com/jayahareeswarreddy">GitHub &nearr;</a></header>
@@ -311,11 +313,25 @@ function reveal(hash){
 all('a[href^="#project-"]').forEach(a=>a.addEventListener('click',()=>reveal(a.hash)))
 reveal(location.hash)
 const navItems=all('nav a')
+const progressBar=one('#scroll-progress')
+let highlightQueued=false
 function highlight(){
+ highlightQueued=false
+ const root=document.scrollingElement
+ const max=root.scrollHeight-root.clientHeight
+ const progress=max<=0?0:root.scrollTop>=max-1?1:Math.max(0,root.scrollTop/max)
+ progressBar.style.transform='scaleX('+progress+')'
  const current=scrollY+innerHeight>=document.documentElement.scrollHeight-4?navItems.at(-1):navItems.filter(a=>one(a.hash).getBoundingClientRect().top<innerHeight*.37).at(-1)
  navItems.forEach(a=>a===current?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
 }
-addEventListener('scroll',highlight,{passive:true});highlight()
+function scheduleHighlight(){
+ if(highlightQueued)return
+ highlightQueued=true
+ requestAnimationFrame(highlight)
+}
+for(const event of ['scroll','resize','pageshow','load'])addEventListener(event,scheduleHighlight,{passive:true})
+new ResizeObserver(scheduleHighlight).observe(document.body)
+highlight()
 const animateNumbers=new IntersectionObserver(entries=>{
  if(!entries[0].isIntersecting)return
  animateNumbers.disconnect()
